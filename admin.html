@@ -16,10 +16,16 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
 header b{font-size:18px;color:var(--green)}
 button,input{font:inherit;color:inherit}
-.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid transparent;background:var(--green);color:#fff;font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid transparent;background:var(--green);color:#fff;font-weight:600;cursor:pointer}
 .btn:disabled{opacity:.6;cursor:progress}
 .btn.line{background:#fff;color:var(--ink);border-color:var(--line)}
 .btn.bad{background:#fff;color:var(--err);border-color:#f0c4c0}
+a.wa{width:100%;margin-top:14px;color:var(--green);border-color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0 4px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.statnote{grid-column:1/-1;font-size:14px;color:var(--muted)}
 .tabs{display:flex;gap:8px;margin:16px 0 8px}
 .tab{flex:1;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
 .tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -57,6 +63,7 @@ button,input{font:inherit;color:inherit}
   </form>
 
   <section id="panel" hidden>
+    <div class="stats" id="stats" aria-label="Estatísticas"></div>
     <div class="tabs" role="group" aria-label="Estado">
       <button class="tab" id="t-pending" aria-pressed="true">Pendentes</button>
       <button class="tab" id="t-approved" aria-pressed="false">Aprovados</button>
@@ -77,6 +84,15 @@ let db = null;
 try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.error(e); }
 
 let tab = "pending", items = [];
+
+const STATS = [
+  ["pendentes", "Por aprovar"],
+  ["aprovados", "Anúncios online"],
+  ["total", "Total de anúncios"],
+  ["vendedores", "Vendedores (números)"],
+  ["hoje", "Anúncios hoje"],
+  ["sete", "Anúncios 7 dias"]
+];
 
 const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
 const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
@@ -99,6 +115,17 @@ function view(name) {
   $("out").hidden = name !== "panel";
 }
 
+// Abre uma conversa de WhatsApp com a mensagem escrita (número local de 9 dígitos recebe 258)
+function waLink(raw, text) {
+  let d = String(raw || "").replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 9) d = "258" + d;
+  if (d.length < 11 || d.length > 14) return "";
+  return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
+}
+const confirmText = nome =>
+  "Olá! Recebemos o seu anúncio «" + nome + "» no Montra. Para o aprovar, envie uma foto do produto, do trabalho feito ou do local, com a data de hoje escrita num papel.";
+
 async function init() {
   if (!db) { msg("A biblioteca do Supabase não carregou. Verifica a internet e recarrega."); return; }
   const { data } = await db.auth.getSession();
@@ -114,7 +141,29 @@ async function enter() {
     msg(error ? "Não foi possível verificar a conta: " + error.message : "Esta conta não tem permissão de administrador.");
     return;
   }
-  msg(""); view("panel"); load();
+  msg(""); view("panel"); loadStats(); load();
+}
+
+async function loadStats() {
+  const box = $("stats"); box.replaceChildren();
+  const { data, error } = await db.from("products").select("status,whatsapp,created_at").limit(1000);
+  if (error || !data) {
+    box.append(h("div", { class: "statnote", text: "Não foi possível carregar os números." }));
+    return;
+  }
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const t0 = d0.getTime(), t7 = t0 - 6 * 864e5;
+  const num = w => { let d = String(w || "").replace(/\D/g, ""); if (d.length === 9) d = "258" + d; return d; };
+  const r = {
+    pendentes: data.filter(x => x.status === "pending").length,
+    aprovados: data.filter(x => x.status === "approved").length,
+    total: data.length,
+    vendedores: new Set(data.map(x => num(x.whatsapp)).filter(Boolean)).size,
+    hoje: data.filter(x => new Date(x.created_at).getTime() >= t0).length,
+    sete: data.filter(x => new Date(x.created_at).getTime() >= t7).length
+  };
+  STATS.forEach(([k, label]) => box.append(
+    h("div", { class: "stat" }, h("b", { text: String(r[k]) }), h("span", { text: label }))));
 }
 
 $("login").addEventListener("submit", async e => {
@@ -164,6 +213,7 @@ function item(p) {
   const bApprove = h("button", { class: "btn", type: "button", text: "Aprovar" });
   const bRemove = h("button", { class: "btn bad", type: "button", text: tab === "pending" ? "Rejeitar" : "Remover" });
   const lock = on => { bApprove.disabled = on; bRemove.disabled = on; };
+  const wa = tab === "pending" ? waLink(p.whatsapp, confirmText(p.name)) : "";
 
   bApprove.addEventListener("click", async () => {
     lock(true); msg("");
@@ -171,7 +221,7 @@ function item(p) {
       const { data, error } = await db.from("products").update({ status: "approved" }).eq("id", p.id).select("id");
       if (error) throw error;
       if (!data.length) throw new Error("Nada foi alterado. Verifica as regras (RLS) do Supabase.");
-      items = items.filter(x => x.id !== p.id); draw();
+      items = items.filter(x => x.id !== p.id); draw(); loadStats();
     } catch (err) { msg("Erro ao aprovar: " + err.message); lock(false); }
   });
 
@@ -188,7 +238,7 @@ function item(p) {
         const path = decodeURIComponent(p.image_url.slice(i + BUCKET.length + 2).split("?")[0]);
         db.storage.from(BUCKET).remove([path]).catch(() => {});   // melhor esforço
       }
-      items = items.filter(x => x.id !== p.id); draw();
+      items = items.filter(x => x.id !== p.id); draw(); loadStats();
     } catch (err) { msg("Erro ao apagar: " + err.message); lock(false); }
   });
 
@@ -202,6 +252,7 @@ function item(p) {
       h("div", { class: "meta", text: "WhatsApp: " + (p.whatsapp || "sem contacto") }),
       h("div", { class: "meta", text: "Enviado: " + when }),
       h("p", { class: "desc", text: p.description }),
+      wa && h("a", { class: "btn line wa", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Confirmar no WhatsApp" }),
       h("div", { class: "acts" }, tab === "pending" ? [bApprove, bRemove] : [bRemove])));
 }
 
