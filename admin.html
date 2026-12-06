@@ -4,98 +4,164 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Montra — Moderação</title>
+<title>Montra Admin 2.0</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--green:#0b5a3c;--ink:#14201a;--muted:#5f6d65;--line:#dbe2dd;--bg:#f6f7f5;--err:#b3261e}
+:root{--g:#0b5a3c;--g2:#0f7a52;--gs:#e4f2ea;--ink:#14201a;--mu:#5f6d65;--ln:#dbe2dd;--bg:#f4f7f5;--cd:#fff;--er:#b3261e;--sh:0 1px 3px rgba(20,32,26,.08)}
+:root[data-t=dark]{--g:#3ec189;--g2:#2ea575;--gs:#173a2b;--ink:#e8f0eb;--mu:#98a89f;--ln:#2a3a31;--bg:#0f1713;--cd:#17221c;--er:#ff8a80;--sh:none}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 [hidden]{display:none!important}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
-header b{font-size:18px;color:var(--green)}
-button,input{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid transparent;background:var(--green);color:#fff;font-weight:600;cursor:pointer}
-.btn:disabled{opacity:.6;cursor:progress}
-.btn.line{background:#fff;color:var(--ink);border-color:var(--line)}
-.btn.bad{background:#fff;color:var(--err);border-color:#f0c4c0}
-a.wa{width:100%;margin-top:14px;color:var(--green);border-color:var(--green)}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0 4px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-size:26px;line-height:1.1}
-.stat span{font-size:13px;color:var(--muted)}
-.statnote{grid-column:1/-1;font-size:14px;color:var(--muted)}
-.tabs{display:flex;gap:8px;margin:16px 0 8px}
-.tab{flex:1;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
-.tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.sum{color:var(--muted);font-size:14px;margin:8px 0 12px}
-.item{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
-.item img{width:100%;max-height:340px;object-fit:cover;display:block;background:#e6ebe7}
-.body{padding:14px}
-.price{font-weight:800;font-size:20px}
-.name{font-weight:600;margin:2px 0 6px}
-.meta{font-size:14px;color:var(--muted)}
-.desc{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
-.acts{display:flex;gap:10px;margin-top:14px}
-.acts .btn{flex:1}
-.login{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:24px}
-.login h1{font-size:22px;margin:0 0 14px}
-.login label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
-.login input{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;margin-bottom:14px;font-size:16px}
-.msg{padding:12px 14px;border-radius:8px;background:#fdecea;color:var(--err);border:1px solid #f4c7c3;margin:12px 0;font-size:15px}
-.empty{padding:36px 8px;text-align:center;color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid transparent;background:var(--g);color:#fff;font-weight:600;cursor:pointer;transition:.15s}
+:root[data-t=dark] .btn{color:#06210f}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:progress}
+.btn.ln{background:var(--cd);color:var(--ink);border-color:var(--ln)}
+.btn.bad{background:var(--cd);color:var(--er);border-color:var(--er)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:14px}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+input,select{min-height:40px;padding:6px 10px;border:1.5px solid var(--ln);border-radius:10px;background:var(--cd);width:100%}
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--cd);border-right:1px solid var(--ln);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:20px;font-weight:800;color:var(--g);padding:0 10px 14px}
+.logo small{display:block;font-size:12px;font-weight:500;color:var(--mu)}
+.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:0;background:none;cursor:pointer;font-weight:600;color:var(--mu);text-align:left}
+.nv[aria-current=page]{background:var(--gs);color:var(--g)}
+.nv svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sup{margin-top:auto;font-size:13px;color:var(--mu);padding:10px}
+.sup a{color:var(--g);font-weight:700}
+main{min-width:0;padding:0 20px 90px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;align-items:center;padding:12px 0;flex-wrap:wrap}
+.top .q{flex:1;min-width:160px}
+h2{font-size:22px;margin:14px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh)}
+.stat{padding:14px}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:13px;color:var(--mu)}
+.pad{padding:16px;margin-top:14px}
+.note{font-size:13px;color:var(--mu);margin:8px 0}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:10px}
+.bars div{flex:1;background:var(--g2);border-radius:5px 5px 0 0;min-height:2px;position:relative}
+.bars i{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;font-style:normal}
+.bl{display:flex;gap:6px;font-size:11px;color:var(--mu)}.bl span{flex:1;text-align:center}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs .btn{flex:1}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.it{overflow:hidden;display:flex;flex-direction:column;animation:in .25s}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.it img{width:100%;height:210px;object-fit:cover;background:var(--ln);cursor:zoom-in;display:block}
+.bd{padding:12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pr{font-weight:800;font-size:19px}.mt{font-size:13.5px;color:var(--mu)}
+.ds{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ds.open{display:block}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}.acts .btn{flex:1}
+.empty{padding:36px 8px;text-align:center;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--gs);color:var(--g);font-weight:600}
+.v{padding:12px 14px;margin-bottom:10px}.v summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.v ul{margin:8px 0 0;padding-left:18px}
+.hist li{font-size:13.5px;margin-bottom:4px}
+#toasts{position:fixed;right:14px;bottom:80px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 28px)}
+.ts{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;animation:in .2s}
+.ts.e{background:var(--er);color:#fff}
+#off{background:var(--er);color:#fff;text-align:center;padding:6px;font-size:14px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:12px}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+.login{max-width:380px;margin:12vh auto;padding:22px}
+.login h1{margin:0 0 14px;font-size:22px}.login label{display:block;font-weight:600;margin:10px 0 4px}
+.err{color:var(--er);margin:10px 0 0;font-size:14px}
+@media(max-width:800px){
+#app{display:block}
+nav{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--ln);z-index:10;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+.logo,.sup{display:none}
+.nv{flex-direction:column;gap:2px;font-size:12px;padding:6px 14px}
+main{padding:0 14px 90px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>Montra · Moderação</b><button class="btn line" id="out" hidden>Sair</button></div></header>
+<div id="off" hidden>Sem ligação à internet. As ações ficam indisponíveis até voltar.</div>
+<form class="card login" id="login" hidden>
+  <h1>Montra Admin</h1>
+  <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Palavra-passe</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button class="btn" id="go" type="submit" style="width:100%;margin-top:14px">Entrar</button>
+  <div class="err" id="lerr" role="alert"></div>
+</form>
 
-<main class="wrap">
-  <div class="msg" id="msg" role="alert" hidden></div>
-
-  <form class="login" id="login" hidden>
-    <h1>Entrar</h1>
-    <label for="em">Email</label>
-    <input id="em" type="email" autocomplete="username" required>
-    <label for="pw">Palavra-passe</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <button class="btn" id="go" type="submit" style="width:100%">Entrar</button>
-  </form>
-
-  <section id="panel" hidden>
-    <div class="stats" id="stats" aria-label="Estatísticas"></div>
-    <div class="tabs" role="group" aria-label="Estado">
-      <button class="tab" id="t-pending" aria-pressed="true">Pendentes</button>
-      <button class="tab" id="t-approved" aria-pressed="false">Aprovados</button>
+<div id="app" hidden>
+  <nav aria-label="Menu">
+    <div class="logo">Montra<small>Admin 2.0</small></div>
+    <button class="nv" data-v="dash" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Painel</button>
+    <button class="nv" data-v="ads"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>Anúncios</button>
+    <button class="nv" data-v="sel"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg>Vendedores</button>
+    <div class="sup">Suporte Montra<br><a id="supwa" target="_blank" rel="noopener noreferrer">WhatsApp 835 589 644</a></div>
+  </nav>
+  <main>
+    <div class="top">
+      <input class="q" id="gq" type="search" placeholder="Pesquisar nome, vendedor ou WhatsApp" aria-label="Pesquisa global">
+      <button class="btn ln" id="rf" title="Atualizar">Atualizar</button>
+      <button class="btn ln" id="th" title="Modo claro/escuro">Tema</button>
+      <label class="mt" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="au" style="width:auto;min-height:0"> Auto (60 s)</label>
+      <button class="btn ln" id="out">Sair</button>
     </div>
-    <div class="sum" id="sum" aria-live="polite"></div>
-    <div id="list"></div>
-  </section>
-</main>
+    <div id="msg" class="err" role="alert"></div>
+
+    <section id="v-dash">
+      <h2>Painel</h2>
+      <div class="grid" id="stats"></div>
+      <div class="card pad"><b>Anúncios enviados nos últimos 14 dias</b><div class="bars" id="bars"></div><div class="bl" id="bl"></div></div>
+      <div class="note" id="statnote"></div>
+      <button class="btn ln sm" id="csv">Exportar estatísticas (CSV)</button>
+      <div class="card pad"><b>Histórico local de ações</b>
+        <div class="note">Guardado apenas neste navegador. Não é uma auditoria oficial.</div>
+        <ul class="hist" id="hist"></ul></div>
+    </section>
+
+    <section id="v-ads" hidden>
+      <h2>Anúncios</h2>
+      <div class="tabs"><button class="btn" id="t-pending">Pendentes</button><button class="btn ln" id="t-approved">Aprovados</button></div>
+      <div class="filters">
+        <input id="fq" type="search" placeholder="Pesquisar (nome, vendedor, WhatsApp)" aria-label="Pesquisar anúncios">
+        <select id="fc" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+        <select id="fp" aria-label="Período"><option value="">Qualquer data</option><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
+        <select id="fs" aria-label="Ordenar"><option value="dn">Mais recentes</option><option value="da">Mais antigos</option><option value="pa">Preço crescente</option><option value="pd">Preço decrescente</option></select>
+      </div>
+      <div class="note" id="sum" aria-live="polite"></div>
+      <div class="list" id="list"></div>
+      <div style="text-align:center;margin-top:14px"><button class="btn ln" id="more" hidden>Carregar mais</button></div>
+    </section>
+
+    <section id="v-sel" hidden>
+      <h2>Vendedores</h2>
+      <input id="sq" type="search" placeholder="Pesquisar por nome ou número" aria-label="Pesquisar vendedores" style="margin-bottom:8px">
+      <div class="note" id="ssum"></div>
+      <div id="slist"></div>
+    </section>
+  </main>
+</div>
+<div id="toasts" aria-live="polite"></div>
 
 <script>
 "use strict";
 const SUPABASE_URL = "https://dkqxbvoogejqlywjahhp.supabase.co";
 const SUPABASE_KEY = "sb_publishable_vJi3lxy8lew5NR4eKKb2nw_2mY7fhPM";
 const BUCKET = "product-images";
+const WA_OFFICIAL = "258835589644";
+const PAGE = 18, CHUNK = 1000;
 const $ = id => document.getElementById(id);
-
 let db = null;
 try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.error(e); }
 
-let tab = "pending", items = [];
-
-const STATS = [
-  ["pendentes", "Por aprovar"],
-  ["aprovados", "Anúncios online"],
-  ["total", "Total de anúncios"],
-  ["vendedores", "Vendedores (números)"],
-  ["hoje", "Anúncios hoje"],
-  ["sete", "Anúncios 7 dias"]
-];
+let all = [], tab = "pending", shown = PAGE, view = "dash", timer = null, loading = false;
+const busy = new Set();
 
 const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
 const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
+const num = w => { let d = String(w || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.length === 9) d = "258" + d; return d; };
+const day = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+const fmt = d => new Date(d).toLocaleString("pt-MZ", { dateStyle: "short", timeStyle: "short" });
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
 function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -108,153 +174,232 @@ function h(tag, props = {}, ...kids) {
   e.append(...kids.flat().filter(x => x != null && x !== false));
   return e;
 }
-function msg(t) { const m = $("msg"); m.textContent = t || ""; m.hidden = !t; }
-function view(name) {
-  $("login").hidden = name !== "login";
-  $("panel").hidden = name !== "panel";
-  $("out").hidden = name !== "panel";
-}
-
-// Abre uma conversa de WhatsApp com a mensagem escrita (número local de 9 dígitos recebe 258)
+function toast(t, bad) { const n = h("div", { class: "ts" + (bad ? " e" : ""), text: t }); $("toasts").append(n); setTimeout(() => n.remove(), 4500); }
+function msg(t) { $("msg").textContent = t || ""; }
 function waLink(raw, text) {
-  let d = String(raw || "").replace(/\D/g, "");
-  if (d.startsWith("00")) d = d.slice(2);
-  if (d.length === 9) d = "258" + d;
+  const d = num(raw);
   if (d.length < 11 || d.length > 14) return "";
-  return "https://wa.me/" + d + "?text=" + encodeURIComponent(text);
+  return "https://wa.me/" + d + (text ? "?text=" + encodeURIComponent(text) : "");
 }
-const confirmText = nome =>
-  "Olá! Recebemos o seu anúncio «" + nome + "» no Montra. Para o aprovar, envie uma foto do produto, do trabalho feito ou do local, com a data de hoje escrita num papel.";
+const confirmText = nome => "Olá! Recebemos o seu anúncio «" + nome + "» no Montra. Para o aprovar, envie uma foto do produto, do trabalho feito ou do local, com a data de hoje escrita num papel.";
 
+$("supwa").href = "https://wa.me/" + WA_OFFICIAL;
+
+// ---- histórico local
+const HK = "montra_admin_hist";
+function hist(a) {
+  try { const l = JSON.parse(localStorage.getItem(HK) || "[]"); l.unshift({ t: Date.now(), a }); localStorage.setItem(HK, JSON.stringify(l.slice(0, 30))); } catch (e) {}
+  drawHist();
+}
+function drawHist() {
+  let l = []; try { l = JSON.parse(localStorage.getItem(HK) || "[]"); } catch (e) {}
+  $("hist").replaceChildren(...(l.length ? l.map(x => h("li", { text: fmt(x.t) + " — " + x.a })) : [h("li", { text: "Ainda sem ações registadas." })]));
+}
+
+// ---- tema
+function theme(t) { document.documentElement.dataset.t = t; try { localStorage.setItem("montra_theme", t); } catch (e) {} }
+theme((() => { try { return localStorage.getItem("montra_theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"));
+$("th").onclick = () => theme(document.documentElement.dataset.t === "dark" ? "light" : "dark");
+
+// ---- ligação
+function net() { $("off").hidden = navigator.onLine; }
+addEventListener("online", net); addEventListener("offline", net); net();
+
+// ---- sessão
+function show(name) { $("login").hidden = name !== "login"; $("app").hidden = name !== "app"; }
+async function ensureAdmin() {
+  const { data: s } = await db.auth.getSession();
+  if (!s.session) throw new Error("Sessão expirada. Entra novamente.");
+  const { data, error } = await db.rpc("is_admin");
+  if (error) throw error;
+  if (data !== true) throw new Error("Esta conta não tem permissão de administrador.");
+}
 async function init() {
-  if (!db) { msg("A biblioteca do Supabase não carregou. Verifica a internet e recarrega."); return; }
+  if (!db) { show("login"); $("lerr").textContent = "A biblioteca do Supabase não carregou. Verifica a internet e recarrega."; return; }
   const { data } = await db.auth.getSession();
   const u = data.session && data.session.user;
-  if (u && !u.is_anonymous) await enter(); else view("login");
+  if (u && !u.is_anonymous) await enter(); else show("login");
+  db.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { all = []; show("login"); } });
 }
-
 async function enter() {
-  const { data, error } = await db.rpc("is_admin");
-  if (error || data !== true) {
-    await db.auth.signOut();
-    view("login");
-    msg(error ? "Não foi possível verificar a conta: " + error.message : "Esta conta não tem permissão de administrador.");
-    return;
-  }
-  msg(""); view("panel"); loadStats(); load();
+  try { await ensureAdmin(); }
+  catch (e) { await db.auth.signOut(); show("login"); $("lerr").textContent = e.message; return; }
+  $("lerr").textContent = ""; show("app"); drawHist(); refresh();
 }
-
-async function loadStats() {
-  const box = $("stats"); box.replaceChildren();
-  const { data, error } = await db.from("products").select("status,whatsapp,created_at").limit(1000);
-  if (error || !data) {
-    box.append(h("div", { class: "statnote", text: "Não foi possível carregar os números." }));
-    return;
-  }
-  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-  const t0 = d0.getTime(), t7 = t0 - 6 * 864e5;
-  const num = w => { let d = String(w || "").replace(/\D/g, ""); if (d.length === 9) d = "258" + d; return d; };
-  const r = {
-    pendentes: data.filter(x => x.status === "pending").length,
-    aprovados: data.filter(x => x.status === "approved").length,
-    total: data.length,
-    vendedores: new Set(data.map(x => num(x.whatsapp)).filter(Boolean)).size,
-    hoje: data.filter(x => new Date(x.created_at).getTime() >= t0).length,
-    sete: data.filter(x => new Date(x.created_at).getTime() >= t7).length
-  };
-  STATS.forEach(([k, label]) => box.append(
-    h("div", { class: "stat" }, h("b", { text: String(r[k]) }), h("span", { text: label }))));
-}
-
 $("login").addEventListener("submit", async e => {
-  e.preventDefault(); msg("");
-  const b = $("go"); b.disabled = true; b.textContent = "A entrar...";
+  e.preventDefault(); $("lerr").textContent = "";
+  const b = $("go"); if (b.disabled) return; b.disabled = true; b.textContent = "A entrar...";
   try {
     const { error } = await db.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
     if (error) throw error;
-    $("pw").value = "";
-    await enter();
-  } catch (err) {
-    msg(/invalid login/i.test(err.message) ? "Email ou palavra-passe incorretos." : err.message);
-  } finally { b.disabled = false; b.textContent = "Entrar"; }
+    $("pw").value = ""; await enter();
+  } catch (err) { $("lerr").textContent = /invalid login/i.test(err.message) ? "Email ou palavra-passe incorretos." : err.message; }
+  finally { b.disabled = false; b.textContent = "Entrar"; }
 });
-$("out").addEventListener("click", async () => { await db.auth.signOut(); items = []; view("login"); });
+$("out").onclick = async () => { await db.auth.signOut(); };
 
+// ---- dados (carrega todas as linhas visíveis em blocos de 1000)
+async function refresh() {
+  if (loading) return; loading = true; msg(""); $("rf").disabled = true;
+  try {
+    const rows = [];
+    for (let from = 0; ; from += CHUNK) {
+      const { data, error } = await db.from("products")
+        .select("id,status,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at")
+        .order("created_at", { ascending: false }).range(from, from + CHUNK - 1);
+      if (error) throw error;
+      rows.push(...data);
+      if (data.length < CHUNK) break;
+    }
+    all = rows; shown = PAGE;
+    fillCats(); drawStats(); drawAds(); drawSellers();
+  } catch (e) { msg("Erro ao carregar dados: " + (navigator.onLine ? e.message : "sem ligação à internet.")); }
+  finally { loading = false; $("rf").disabled = false; }
+}
+$("rf").onclick = refresh;
+$("au").onchange = e => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => { if (navigator.onLine && !document.hidden) refresh(); }, 60000); };
+
+// ---- navegação
+function go(v) {
+  view = v;
+  ["dash", "ads", "sel"].forEach(k => $("v-" + k).hidden = k !== v);
+  document.querySelectorAll(".nv").forEach(b => b.toggleAttribute("aria-current", b.dataset.v === v) || (b.dataset.v === v && b.setAttribute("aria-current", "page")));
+  document.querySelectorAll(".nv").forEach(b => { if (b.dataset.v !== v) b.removeAttribute("aria-current"); else b.setAttribute("aria-current", "page"); });
+}
+document.querySelectorAll(".nv").forEach(b => b.onclick = () => go(b.dataset.v));
+$("gq").addEventListener("input", e => {
+  const q = e.target.value;
+  if (view === "sel") { $("sq").value = q; drawSellers(); } else { $("fq").value = q; go("ads"); shown = PAGE; drawAds(); }
+});
+
+// ---- dashboard
+let statRows = [];
+function drawStats() {
+  const t0 = day(Date.now()), t7 = t0 - 6 * 864e5;
+  const p = all.filter(x => x.status === "pending").length, a = all.filter(x => x.status === "approved").length;
+  const decided = a, den = p + a;
+  statRows = [
+    ["Total de anúncios", all.length], ["Pendentes", p], ["Aprovados", a],
+    ["Vendedores (números únicos)", new Set(all.map(x => num(x.whatsapp)).filter(Boolean)).size],
+    ["Publicados hoje", all.filter(x => day(x.created_at) >= t0).length],
+    ["Últimos 7 dias", all.filter(x => day(x.created_at) >= t7).length],
+    ["Taxa de aprovação", den ? Math.round(decided / den * 100) + "%" : "—"]
+  ];
+  $("stats").replaceChildren(...statRows.map(([l, v]) => h("div", { class: "card stat" }, h("b", { text: String(v) }), h("span", { text: l }))));
+  const days = [...Array(14)].map((_, i) => t0 - (13 - i) * 864e5);
+  const cnt = days.map(d => all.filter(x => day(x.created_at) === d).length), mx = Math.max(1, ...cnt);
+  $("bars").replaceChildren(...cnt.map(c => { const b = h("div"); b.style.height = (c / mx * 100) + "%"; b.title = c + " anúncios"; b.append(h("i", { text: c || "" })); return b; }));
+  $("bl").replaceChildren(...days.map(d => h("span", { text: new Date(d).getDate() })));
+  $("statnote").textContent = "Calculado com as " + all.length + " linhas que a tua conta consegue ler. A taxa de aprovação ignora anúncios já rejeitados (apagados), por isso é uma aproximação. O total exato depende das regras RLS.";
+}
+$("csv").onclick = () => {
+  const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const body = [["Indicador", "Valor"], ...statRows, ["Gerado em", new Date().toISOString()]].map(r => r.map(esc).join(",")).join("\n");
+  const a = h("a", { href: URL.createObjectURL(new Blob(["\ufeff" + body], { type: "text/csv;charset=utf-8" })), download: "montra-estatisticas-" + new Date().toISOString().slice(0, 10) + ".csv" });
+  document.body.append(a); a.click(); a.remove(); toast("CSV exportado.");
+};
+
+// ---- anúncios
+function fillCats() {
+  const sel = $("fc"), cur = sel.value;
+  const cats = [...new Set(all.map(x => x.category).filter(Boolean))].sort();
+  sel.replaceChildren(h("option", { value: "", text: "Todas as categorias" }), ...cats.map(c => h("option", { value: c, text: c })));
+  sel.value = cats.includes(cur) ? cur : "";
+}
+function filtered() {
+  const q = norm($("fq").value.trim()), qd = $("fq").value.replace(/\D/g, ""), c = $("fc").value, p = Number($("fp").value), s = $("fs").value;
+  const lim = p ? day(Date.now()) - (p - 1) * 864e5 : 0;
+  const r = all.filter(x => x.status === tab && (!c || x.category === c) && (!lim || day(x.created_at) >= lim) &&
+    (!q || norm(x.name).includes(q) || norm(x.seller_name).includes(q) || (qd.length >= 3 && num(x.whatsapp).includes(qd))));
+  const k = { dn: (a, b) => new Date(b.created_at) - new Date(a.created_at), da: (a, b) => new Date(a.created_at) - new Date(b.created_at),
+    pa: (a, b) => a.price_mzn - b.price_mzn, pd: (a, b) => b.price_mzn - a.price_mzn }[s];
+  return r.sort(k);
+}
 function setTab(t) {
-  tab = t;
-  ["pending", "approved"].forEach(k => $("t-" + k).setAttribute("aria-pressed", String(k === t)));
-  load();
+  tab = t; shown = PAGE;
+  $("t-pending").className = "btn" + (t === "pending" ? "" : " ln"); $("t-approved").className = "btn" + (t === "approved" ? "" : " ln");
+  drawAds();
 }
-$("t-pending").addEventListener("click", () => setTab("pending"));
-$("t-approved").addEventListener("click", () => setTab("approved"));
+$("t-pending").onclick = () => setTab("pending"); $("t-approved").onclick = () => setTab("approved");
+["fq", "fc", "fp", "fs"].forEach(id => $(id).addEventListener(id === "fq" ? "input" : "change", () => { shown = PAGE; drawAds(); }));
+$("more").onclick = () => { shown += PAGE; drawAds(); };
 
-async function load() {
-  msg(""); $("list").replaceChildren(); $("sum").textContent = "A carregar...";
-  const { data, error } = await db.from("products")
-    .select("id,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at")
-    .eq("status", tab).order("created_at", { ascending: tab === "pending" }).limit(100);
-  if (error) { $("sum").textContent = ""; msg("Erro ao carregar: " + error.message); return; }
-  items = data || [];
-  draw();
+function drawAds() {
+  const r = filtered(), list = $("list");
+  $("sum").textContent = r.length + (r.length === 1 ? " anúncio" : " anúncios") + (r.length > shown ? " (a mostrar " + shown + ")" : "");
+  list.replaceChildren(...(r.length ? r.slice(0, shown).map(card) : [h("div", { class: "empty", text: "Nenhum anúncio corresponde aos filtros." })]));
+  $("more").hidden = r.length <= shown;
 }
-
-function draw() {
-  const list = $("list"); list.replaceChildren();
-  $("sum").textContent = items.length + (items.length === 1 ? " anúncio" : " anúncios");
-  if (!items.length) {
-    list.append(h("div", { class: "empty", text: tab === "pending" ? "Não há anúncios por aprovar." : "Não há anúncios aprovados." }));
-    return;
-  }
-  items.forEach(p => list.append(item(p)));
-}
-
-function item(p) {
-  const when = new Date(p.created_at).toLocaleString("pt-MZ", { dateStyle: "short", timeStyle: "short" });
-  const bApprove = h("button", { class: "btn", type: "button", text: "Aprovar" });
-  const bRemove = h("button", { class: "btn bad", type: "button", text: tab === "pending" ? "Rejeitar" : "Remover" });
-  const lock = on => { bApprove.disabled = on; bRemove.disabled = on; };
-  const wa = tab === "pending" ? waLink(p.whatsapp, confirmText(p.name)) : "";
-
-  bApprove.addEventListener("click", async () => {
-    lock(true); msg("");
-    try {
+async function mutate(p, kind) {
+  if (busy.has(p.id)) return; busy.add(p.id); drawAds();
+  try {
+    await ensureAdmin();
+    if (kind === "approve") {
       const { data, error } = await db.from("products").update({ status: "approved" }).eq("id", p.id).select("id");
       if (error) throw error;
       if (!data.length) throw new Error("Nada foi alterado. Verifica as regras (RLS) do Supabase.");
-      items = items.filter(x => x.id !== p.id); draw(); loadStats();
-    } catch (err) { msg("Erro ao aprovar: " + err.message); lock(false); }
-  });
-
-  bRemove.addEventListener("click", async () => {
-    const q = tab === "pending" ? "Rejeitar e apagar este anúncio?" : "Remover este anúncio do site?";
-    if (!confirm(q + " Esta ação não pode ser desfeita.")) return;
-    lock(true); msg("");
-    try {
+      p.status = "approved"; hist("Aprovou «" + p.name + "»"); toast("Anúncio aprovado.");
+    } else {
       const { data, error } = await db.from("products").delete().eq("id", p.id).select("id");
       if (error) throw error;
       if (!data.length) throw new Error("Nada foi apagado. Verifica as regras (RLS) do Supabase.");
       const i = String(p.image_url || "").indexOf("/" + BUCKET + "/");
-      if (i >= 0) {
-        const path = decodeURIComponent(p.image_url.slice(i + BUCKET.length + 2).split("?")[0]);
-        db.storage.from(BUCKET).remove([path]).catch(() => {});   // melhor esforço
-      }
-      items = items.filter(x => x.id !== p.id); draw(); loadStats();
-    } catch (err) { msg("Erro ao apagar: " + err.message); lock(false); }
-  });
-
-  return h("article", { class: "item" },
-    h("img", { src: safeUrl(p.image_url), alt: p.name, loading: "lazy" }),
-    h("div", { class: "body" },
-      h("div", { class: "price", text: money(p.price_mzn) }),
-      h("div", { class: "name", text: p.name }),
-      h("div", { class: "meta", text: "Categoria: " + p.category }),
-      h("div", { class: "meta", text: "Vendedor: " + p.seller_name }),
-      h("div", { class: "meta", text: "WhatsApp: " + (p.whatsapp || "sem contacto") }),
-      h("div", { class: "meta", text: "Enviado: " + when }),
-      h("p", { class: "desc", text: p.description }),
-      wa && h("a", { class: "btn line wa", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Confirmar no WhatsApp" }),
-      h("div", { class: "acts" }, tab === "pending" ? [bApprove, bRemove] : [bRemove])));
+      if (i >= 0) db.storage.from(BUCKET).remove([decodeURIComponent(p.image_url.slice(i + BUCKET.length + 2).split("?")[0])]).catch(() => {});
+      all = all.filter(x => x.id !== p.id);
+      hist((p.status === "pending" ? "Rejeitou «" : "Removeu «") + p.name + "»"); toast("Anúncio apagado.");
+    }
+    drawStats(); drawSellers();
+  } catch (e) { toast("Erro: " + e.message, true); }
+  finally { busy.delete(p.id); drawAds(); }
 }
+function card(p) {
+  const off = busy.has(p.id) || !navigator.onLine, pend = p.status === "pending";
+  const wa = pend ? waLink(p.whatsapp, confirmText(p.name)) : "";
+  const img = safeUrl(p.image_url);
+  const ds = h("p", { class: "ds", text: p.description || "" });
+  const rm = h("button", { class: "btn bad", type: "button", disabled: off, text: pend ? "Rejeitar" : "Remover", onclick: () => {
+    if (confirm((pend ? "Rejeitar e apagar" : "Remover do site") + " «" + p.name + "»? Esta ação não pode ser desfeita.")) mutate(p, "remove"); } });
+  return h("article", { class: "card it" },
+    h("img", { src: img, alt: p.name || "", loading: "lazy", decoding: "async", onclick: () => img && lightbox(img) }),
+    h("div", { class: "bd" },
+      h("div", { class: "pr", text: money(p.price_mzn) }),
+      h("div", { text: p.name || "" }),
+      h("div", {}, h("span", { class: "tag", text: p.category || "Sem categoria" })),
+      h("div", { class: "mt", text: "Vendedor: " + (p.seller_name || "—") }),
+      h("div", { class: "mt", text: "WhatsApp: " + (p.whatsapp || "sem contacto") }),
+      h("div", { class: "mt", text: "Enviado: " + fmt(p.created_at) }),
+      ds, h("button", { class: "btn ln sm", type: "button", style: "margin-top:6px;align-self:flex-start", text: "Ver descrição completa", onclick: e => { const o = ds.classList.toggle("open"); e.target.textContent = o ? "Recolher" : "Ver descrição completa"; } }),
+      wa && h("a", { class: "btn ln sm", style: "margin-top:8px", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Confirmar no WhatsApp" }),
+      h("div", { class: "acts" }, pend && h("button", { class: "btn", type: "button", disabled: off, text: busy.has(p.id) ? "A processar..." : "Aprovar", onclick: () => mutate(p, "approve") }), rm)));
+}
+function lightbox(src) {
+  const l = h("div", { id: "lb", role: "dialog", "aria-label": "Imagem ampliada", onclick: () => l.remove() }, h("img", { src, alt: "" }));
+  const k = e => { if (e.key === "Escape") { l.remove(); removeEventListener("keydown", k); } };
+  addEventListener("keydown", k); document.body.append(l);
+}
+
+// ---- vendedores
+function drawSellers() {
+  const q = norm($("sq").value.trim()), qd = $("sq").value.replace(/\D/g, "");
+  const m = new Map();
+  all.forEach(x => {
+    const k = num(x.whatsapp) || "sem:" + norm(x.seller_name);
+    if (!m.has(k)) m.set(k, { num: num(x.whatsapp), names: new Set(), ads: [] });
+    const s = m.get(k); if (x.seller_name) s.names.add(x.seller_name); s.ads.push(x);
+  });
+  const r = [...m.values()].filter(s => !q || [...s.names].some(n => norm(n).includes(q)) || (qd.length >= 3 && s.num.includes(qd)))
+    .sort((a, b) => b.ads.length - a.ads.length);
+  $("ssum").textContent = r.length + " vendedores (agrupados pelo número de WhatsApp dos anúncios)";
+  $("slist").replaceChildren(...(r.length ? r.slice(0, 100).map(s => {
+    const w = s.num ? waLink(s.num) : "";
+    return h("details", { class: "card v" },
+      h("summary", {}, h("span", { text: [...s.names].join(" / ") || "Sem nome" }), h("span", { class: "tag", text: s.ads.length + (s.ads.length === 1 ? " anúncio" : " anúncios") })),
+      h("div", { class: "mt", text: "WhatsApp: " + (s.num ? "+" + s.num : "sem contacto") }),
+      w && h("a", { class: "btn ln sm", style: "margin-top:6px", href: w, target: "_blank", rel: "noopener noreferrer", text: "Abrir WhatsApp" }),
+      h("ul", {}, s.ads.map(a => h("li", { text: a.name + " — " + (a.status === "approved" ? "aprovado" : "pendente") + " — " + fmt(a.created_at) }))));
+  }) : [h("div", { class: "empty", text: "Nenhum vendedor encontrado." })]));
+}
+$("sq").addEventListener("input", drawSellers);
 
 init();
 </script>
