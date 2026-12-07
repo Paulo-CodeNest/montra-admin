@@ -7,14 +7,17 @@
 <title>Montra Admin 2.0</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--g:#08492f;--g2:#0b6b46;--gs:#d3ebdd;--ink:#0c150f;--mu:#3d4a43;--ln:#a9b8af;--bg:#eef2ef;--cd:#fff;--er:#b3261e;--sh:0 1px 3px rgba(20,32,26,.08)}
-:root[data-t=dark]{--g:#5fe0a6;--g2:#3ec189;--gs:#1e4a37;--ink:#f3f8f5;--mu:#bccac2;--ln:#4a6254;--bg:#0b110e;--cd:#141d18;--er:#ff8a80;--sh:none}
+:root,:root[data-t=verde]{--g:#0a6b46;--on:#fff;--gs:#dff3e8;--ink:#10201a;--mu:#44534b;--ln:#c5d3ca;--bg:#f3f7f4;--cd:#fff;--er:#b3261e;--sh:0 2px 8px rgba(16,32,26,.08)}
+:root[data-t=escuro]{--g:#4ade9c;--on:#04200f;--gs:#1c3d2e;--ink:#eef5f1;--mu:#a9bcb2;--ln:#2f4a3d;--bg:#0d1512;--cd:#16211b;--er:#ff8f85;--sh:none;color-scheme:dark}
+:root[data-t=oceano]{--g:#0b5fa5;--on:#fff;--gs:#dbeafe;--ink:#0f1c2e;--mu:#475569;--ln:#c3d1e3;--bg:#f1f6fc;--cd:#fff;--er:#b3261e;--sh:0 2px 8px rgba(15,28,46,.08)}
+:root[data-t=sol]{--g:#b45309;--on:#fff;--gs:#fdebd3;--ink:#2a1a0e;--mu:#5c4a3a;--ln:#e3d0ba;--bg:#fbf5ec;--cd:#fffdf9;--er:#b3261e;--sh:0 2px 8px rgba(42,26,14,.08)}
+:root[data-t=noite]{--g:#7cc4ff;--on:#04182b;--gs:#173250;--ink:#eaf2fb;--mu:#a8bad0;--ln:#2d4666;--bg:#0c1522;--cd:#14202f;--er:#ff9a92;--sh:none;color-scheme:dark}
+:root[data-t=contraste]{--g:#004d2e;--on:#fff;--gs:#d4f1e1;--ink:#000;--mu:#1a1a1a;--ln:#000;--bg:#fff;--cd:#fff;--er:#9b0000;--sh:none}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid transparent;background:var(--g);color:#fff;font-weight:600;cursor:pointer;transition:.15s}
-:root[data-t=dark] .btn{color:#06210f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid transparent;background:var(--g);color:var(--on);font-weight:600;cursor:pointer;transition:.15s}
 .btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:progress}
 .btn.ln{background:var(--cd);color:var(--ink);border-color:var(--ln)}
 .btn.bad{background:var(--cd);color:var(--er);border-color:var(--er)}
@@ -36,15 +39,17 @@ main{min-width:0;padding:0 20px 90px}
 h2{font-size:22px;margin:14px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh)}
-.stat{padding:14px}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:14.5px;color:var(--mu)}
+.stat{padding:14px;border-top:4px solid var(--g)}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:14.5px;color:var(--mu)}
 .pad{padding:16px;margin-top:14px}
 .note{font-size:14.5px;color:var(--mu);margin:8px 0}
 .bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:10px}
-.bars div{flex:1;background:var(--g2);border-radius:5px 5px 0 0;min-height:2px;position:relative}
+.bars div{flex:1;background:var(--g);border-radius:5px 5px 0 0;min-height:2px;position:relative}
 .bars i{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;font-style:normal}
 .bl{display:flex;gap:6px;font-size:12px;color:var(--mu)}.bl span{flex:1;text-align:center}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
-.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs .btn{flex:1}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs .btn{flex:1;min-height:46px;font-size:16px}
+#th{width:auto}
+.btn.ln:hover{border-color:var(--g)}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .it{overflow:hidden;display:flex;flex-direction:column;animation:in .25s}
 @keyframes in{from{opacity:0}to{opacity:1}}
@@ -100,7 +105,7 @@ main{padding:0 14px 90px}
     <div class="top">
       <input class="q" id="gq" type="search" placeholder="Pesquisar nome, vendedor ou WhatsApp" aria-label="Pesquisa global">
       <button class="btn ln" id="rf" title="Atualizar">Atualizar</button>
-      <button class="btn ln" id="th" title="Modo claro/escuro">Tema</button>
+      <select id="th" aria-label="Tema de cores"></select>
       <label class="mt" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="au" style="width:auto;min-height:0"> Auto (60 s)</label>
       <button class="btn ln" id="out">Sair</button>
     </div>
@@ -196,10 +201,16 @@ function drawHist() {
   $("hist").replaceChildren(...(l.length ? l.map(x => h("li", { text: fmt(x.t) + " — " + x.a })) : [h("li", { text: "Ainda sem ações registadas." })]));
 }
 
-// ---- tema
-function theme(t) { document.documentElement.dataset.t = t; try { localStorage.setItem("montra_theme", t); } catch (e) {} }
-theme((() => { try { return localStorage.getItem("montra_theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"));
-$("th").onclick = () => theme(document.documentElement.dataset.t === "dark" ? "light" : "dark");
+// ---- temas
+const THEMES = [["verde", "Verde claro"], ["escuro", "Verde escuro"], ["oceano", "Oceano"], ["sol", "Pôr do sol"], ["noite", "Noite azul"], ["contraste", "Alto contraste"]];
+$("th").replaceChildren(...THEMES.map(([v, l]) => h("option", { value: v, text: l })));
+function theme(t) {
+  if (!THEMES.some(x => x[0] === t)) t = "verde";
+  document.documentElement.dataset.t = t; $("th").value = t;
+  try { localStorage.setItem("montra_theme", t); } catch (e) {}
+}
+theme((() => { try { return localStorage.getItem("montra_theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:dark)").matches ? "escuro" : "verde"));
+$("th").onchange = e => theme(e.target.value);
 
 // ---- ligação
 function net() { $("off").hidden = navigator.onLine; }
