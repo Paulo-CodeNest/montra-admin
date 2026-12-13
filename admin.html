@@ -1,144 +1,248 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Montra Admin 2.0</title>
+<title>Montra — Painel Administrativo</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root,:root[data-t=verde]{--g:#0a6b46;--on:#fff;--gs:#dff3e8;--ink:#10201a;--mu:#44534b;--ln:#c5d3ca;--bg:#f3f7f4;--cd:#fff;--er:#b3261e;--sh:0 2px 8px rgba(16,32,26,.08)}
-:root[data-t=escuro]{--g:#4ade9c;--on:#04200f;--gs:#1c3d2e;--ink:#eef5f1;--mu:#a9bcb2;--ln:#2f4a3d;--bg:#0d1512;--cd:#16211b;--er:#ff8f85;--sh:none;color-scheme:dark}
-:root[data-t=oceano]{--g:#0b5fa5;--on:#fff;--gs:#dbeafe;--ink:#0f1c2e;--mu:#475569;--ln:#c3d1e3;--bg:#f1f6fc;--cd:#fff;--er:#b3261e;--sh:0 2px 8px rgba(15,28,46,.08)}
-:root[data-t=sol]{--g:#b45309;--on:#fff;--gs:#fdebd3;--ink:#2a1a0e;--mu:#5c4a3a;--ln:#e3d0ba;--bg:#fbf5ec;--cd:#fffdf9;--er:#b3261e;--sh:0 2px 8px rgba(42,26,14,.08)}
-:root[data-t=noite]{--g:#7cc4ff;--on:#04182b;--gs:#173250;--ink:#eaf2fb;--mu:#a8bad0;--ln:#2d4666;--bg:#0c1522;--cd:#14202f;--er:#ff9a92;--sh:none;color-scheme:dark}
-:root[data-t=contraste]{--g:#004d2e;--on:#fff;--gs:#d4f1e1;--ink:#000;--mu:#1a1a1a;--ln:#000;--bg:#fff;--cd:#fff;--er:#9b0000;--sh:none}
+:root,:root[data-t=verde]{
+  --g:#08764d;--on:#fff;--gs:#e2f5eb;--ink:#14251d;--mu:#718078;
+  --ln:#e5ece7;--bg:#f5f8f6;--cd:#fff;--er:#d93636;
+  --sh:0 8px 28px rgba(22,48,35,.055);--radius:18px;
+}
+:root[data-t=escuro]{
+  --g:#4ade9c;--on:#062014;--gs:#1c3d2e;--ink:#edf7f1;--mu:#a0b4a8;
+  --ln:#2d4639;--bg:#0d1712;--cd:#17231c;--er:#ff8f85;--sh:none;color-scheme:dark;
+}
+:root[data-t=oceano]{
+  --g:#1769aa;--on:#fff;--gs:#e2efff;--ink:#14243a;--mu:#718097;
+  --ln:#e0e8f1;--bg:#f4f7fc;--cd:#fff;--er:#d93636;--sh:0 8px 28px rgba(22,48,75,.055);
+}
+:root[data-t=sol]{
+  --g:#b96b13;--on:#fff;--gs:#fff0d9;--ink:#2b2117;--mu:#82715e;
+  --ln:#eee3d4;--bg:#fbf7f1;--cd:#fff;--er:#d93636;--sh:0 8px 28px rgba(60,40,20,.05);
+}
+:root[data-t=noite]{
+  --g:#7cc4ff;--on:#04182b;--gs:#173250;--ink:#eaf2fb;--mu:#a8bad0;
+  --ln:#2d4666;--bg:#0c1522;--cd:#14202f;--er:#ff9a92;--sh:none;color-scheme:dark;
+}
+:root[data-t=contraste]{
+  --g:#004d2e;--on:#fff;--gs:#d4f1e1;--ink:#000;--mu:#333;
+  --ln:#777;--bg:#fff;--cd:#fff;--er:#9b0000;--sh:none;
+}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 [hidden]{display:none!important}
 button,input,select{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid transparent;background:var(--g);color:var(--on);font-weight:600;cursor:pointer;transition:.15s}
-.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.55;cursor:progress}
+button{cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;min-height:42px;padding:0 16px;border-radius:11px;border:1px solid transparent;background:var(--g);color:var(--on);font-weight:700;cursor:pointer;transition:.18s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:progress;transform:none}
 .btn.ln{background:var(--cd);color:var(--ink);border-color:var(--ln)}
-.btn.bad{background:var(--cd);color:var(--er);border-color:var(--er)}
-.btn.sm{min-height:34px;padding:0 10px;font-size:14px}
+.btn.bad{background:var(--cd);color:var(--er);border-color:#f2caca}
+.btn.sm{min-height:35px;padding:0 11px;font-size:13px}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
-input,select{min-height:44px;padding:6px 10px;border:2px solid var(--ln);border-radius:10px;background:var(--cd);width:100%}
-#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-nav{background:var(--cd);border-right:1px solid var(--ln);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.logo{font-size:20px;font-weight:800;color:var(--g);padding:0 10px 14px}
-.logo small{display:block;font-size:12px;font-weight:500;color:var(--mu)}
-.nv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:0;background:none;cursor:pointer;font-weight:700;color:var(--ink);text-align:left}
+input,select{min-height:44px;padding:7px 12px;border:1px solid var(--ln);border-radius:11px;background:var(--cd);width:100%;outline:none}
+input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 12%,transparent)}
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+nav{background:var(--cd);border-right:1px solid var(--ln);padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:7px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--g);padding:0 12px 30px}
+.logo small{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--mu);margin-top:2px}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;color:var(--mu);padding:8px 12px}
+.nv{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:12px;border:0;background:none;cursor:pointer;font-weight:650;color:var(--mu);text-align:left;transition:.18s}
+.nv:hover{background:var(--bg);color:var(--ink)}
 .nv[aria-current=page]{background:var(--gs);color:var(--g)}
-.nv svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sup{margin-top:auto;font-size:14.5px;color:var(--mu);padding:10px}
-.sup a{color:var(--g);font-weight:700}
-main{min-width:0;padding:0 20px 90px}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;align-items:center;padding:12px 0;flex-wrap:wrap}
-.top .q{flex:1;min-width:160px}
-h2{font-size:22px;margin:14px 0 10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh)}
-.stat{padding:14px;border-top:4px solid var(--g)}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:14.5px;color:var(--mu)}
-.pad{padding:16px;margin-top:14px}
-.note{font-size:14.5px;color:var(--mu);margin:8px 0}
-.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:10px}
-.bars div{flex:1;background:var(--g);border-radius:5px 5px 0 0;min-height:2px;position:relative}
-.bars i{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;font-style:normal}
-.bl{display:flex;gap:6px;font-size:12px;color:var(--mu)}.bl span{flex:1;text-align:center}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
-.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs .btn{flex:1;min-height:46px;font-size:16px}
-#th{width:auto}
-.btn.ln:hover{border-color:var(--g)}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.nv svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sup{margin-top:auto;font-size:13px;color:var(--mu);padding:15px 12px;border-top:1px solid var(--ln)}
+.sup a{color:var(--g);font-weight:800;text-decoration:none}
+main{min-width:0;padding:0 34px 90px;max-width:1600px;width:100%;margin:auto}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);display:flex;gap:9px;align-items:center;padding:15px 0;flex-wrap:wrap;border-bottom:1px solid var(--ln)}
+.top .q{flex:1;min-width:180px;max-width:420px}
+#th{width:auto;max-width:150px}
+.top .mt{font-size:12px}
+.top input[type=checkbox]{width:auto;min-height:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin:28px 0 22px;flex-wrap:wrap}
+.page-head h1{font-size:29px;letter-spacing:-1.2px;margin:0;font-weight:850}
+.page-head p{margin:4px 0 0;color:var(--mu);font-size:14px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--g);font-weight:750;background:var(--gs);padding:8px 12px;border-radius:30px}
+.live:before{content:"";width:7px;height:7px;background:var(--g);border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 15%,transparent)}
+h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:var(--radius);box-shadow:var(--sh)}
+.stat{padding:19px;position:relative;overflow:hidden;min-height:137px;display:flex;flex-direction:column;justify-content:space-between}
+.stat:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:var(--gs);right:-30px;top:-34px;opacity:.8}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.stat-icon{width:34px;height:34px;border-radius:11px;background:var(--gs);color:var(--g);display:grid;place-items:center;font-size:17px}
+.stat b{display:block;font-size:30px;line-height:1.1;letter-spacing:-1px;margin-top:15px;position:relative;z-index:1}
+.stat span{font-size:12px;color:var(--mu);font-weight:650;position:relative;z-index:1}
+.stat small{font-size:11px;color:var(--mu);font-weight:600}
+.pad{padding:21px;margin-top:17px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panel-head b{font-size:15px}
+.note{font-size:13px;color:var(--mu);margin:8px 0}
+.chart-wrap{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:22px;align-items:center}
+.bars{display:flex;align-items:flex-end;gap:8px;height:155px;margin-top:18px;padding:0 4px}
+.bars div{flex:1;background:linear-gradient(180deg,var(--g),color-mix(in srgb,var(--g) 55%,white));border-radius:7px 7px 2px 2px;min-height:3px;position:relative;transition:height .3s}
+.bars i{position:absolute;top:-21px;left:0;right:0;text-align:center;font-size:11px;font-style:normal;color:var(--mu);font-weight:700}
+.bl{display:flex;gap:8px;font-size:11px;color:var(--mu);margin-top:8px}
+.bl span{flex:1;text-align:center}
+.chart-side{border-left:1px solid var(--ln);padding-left:20px}
+.chart-side strong{font-size:26px;display:block;letter-spacing:-1px}
+.chart-side span{font-size:12px;color:var(--mu)}
+.chart-side .mini-line{height:7px;border-radius:20px;background:var(--gs);margin:12px 0 7px;overflow:hidden}
+.chart-side .mini-line i{display:block;height:100%;background:var(--g);border-radius:20px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs .btn{min-height:43px;font-size:14px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:9px;margin-bottom:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:15px}
 .it{overflow:hidden;display:flex;flex-direction:column;animation:in .25s}
-@keyframes in{from{opacity:0}to{opacity:1}}
-.it img{width:100%;height:210px;object-fit:cover;background:var(--ln);cursor:zoom-in;display:block}
-.bd{padding:12px;display:flex;flex-direction:column;gap:2px;flex:1}
-.pr{font-weight:800;font-size:19px}.mt{font-size:14.5px;color:var(--mu)}
-.ds{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.it img{width:100%;height:205px;object-fit:cover;background:var(--ln);cursor:zoom-in;display:block}
+.bd{padding:15px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pr{font-weight:850;font-size:19px;color:var(--g)}
+.mt{font-size:13px;color:var(--mu)}
+.ds{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
 .ds.open{display:block}
-.acts{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}.acts .btn{flex:1}
-.empty{padding:36px 8px;text-align:center;color:var(--mu)}
-.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--gs);color:var(--g);font-weight:600}
-.v{padding:12px 14px;margin-bottom:10px}.v summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:600}
-.v ul{margin:8px 0 0;padding-left:18px}
-.hist li{font-size:14.5px;margin-bottom:4px}
-#toasts{position:fixed;right:14px;bottom:80px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 28px)}
-.ts{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;animation:in .2s}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:13px;flex-wrap:wrap}
+.acts .btn{flex:1}
+.empty{padding:45px 8px;text-align:center;color:var(--mu);grid-column:1/-1}
+.tag{display:inline-block;font-size:11px;padding:4px 9px;border-radius:99px;background:var(--gs);color:var(--g);font-weight:750}
+.v{padding:15px 17px;margin-bottom:10px}
+.v summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:700;align-items:center}
+.v ul{margin:10px 0 0;padding-left:18px}
+.hist li{font-size:13px;margin-bottom:6px;color:var(--mu)}
+#toasts{position:fixed;right:16px;bottom:85px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 32px)}
+.ts{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:var(--sh);animation:in .2s}
 .ts.e{background:var(--er);color:#fff}
-#off{background:var(--er);color:#fff;text-align:center;padding:6px;font-size:14px}
-#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:12px}
-#lb img{max-width:100%;max-height:100%;border-radius:8px}
-.login{max-width:380px;margin:12vh auto;padding:22px}
-.login h1{margin:0 0 14px;font-size:22px}.login label{display:block;font-weight:600;margin:10px 0 4px}
-.err{color:var(--er);margin:10px 0 0;font-size:14px}
+#off{background:var(--er);color:#fff;text-align:center;padding:7px;font-size:13px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out;padding:12px}
+#lb img{max-width:100%;max-height:100%;border-radius:12px}
+.login{max-width:390px;margin:12vh auto;padding:30px}
+.login h1{margin:0 0 5px;font-size:25px;letter-spacing:-1px}
+.login p{color:var(--mu);font-size:13px;margin:0 0 20px}
+.login label{display:block;font-weight:700;margin:12px 0 5px;font-size:13px}
+.err{color:var(--er);margin:10px 0 0;font-size:13px}
+#csv{margin-top:5px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-wrap{grid-template-columns:1fr 150px}}
 @media(max-width:800px){
-#app{display:block}
-nav{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--ln);z-index:10;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
-.logo,.sup{display:none}
-.nv{flex-direction:column;gap:2px;font-size:12px;padding:6px 14px}
-main{padding:0 14px 90px}
+  #app{display:block}
+  nav{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--ln);z-index:10;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -5px 20px rgba(0,0,0,.04)}
+  .logo,.sup,.nav-label{display:none}
+  .nv{flex-direction:column;gap:3px;font-size:11px;padding:7px 17px;flex:1;justify-content:center}
+  .nv svg{width:19px;height:19px}
+  main{padding:0 15px 100px}
+  .top{padding:10px 0}
+  .top .q{min-width:100%;max-width:none;order:0}
+  .page-head{margin:22px 0 17px}
+  .page-head h1{font-size:25px}
+  .grid{gap:10px}
+  .stat{padding:14px;min-height:122px}
+  .stat b{font-size:26px}
+  .stat span{font-size:11px}
+  .pad{padding:15px}
+  .chart-wrap{grid-template-columns:1fr}
+  .chart-side{border-left:0;border-top:1px solid var(--ln);padding:13px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .chart-side .mini-line{grid-column:1/-1}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters input{grid-column:1/-1}
+  .list{grid-template-columns:1fr}
+  .it img{height:220px}
 }
+@media(max-width:380px){.nv{padding:7px 10px}.grid{grid-template-columns:1fr 1fr}.stat b{font-size:23px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="off" hidden>Sem ligação à internet. As ações ficam indisponíveis até voltar.</div>
+
 <form class="card login" id="login" hidden>
   <h1>Montra Admin</h1>
+  <p>Entra para gerir os anúncios da Montra.</p>
   <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
   <label for="pw">Palavra-passe</label><input id="pw" type="password" autocomplete="current-password" required>
-  <button class="btn" id="go" type="submit" style="width:100%;margin-top:14px">Entrar</button>
+  <button class="btn" id="go" type="submit" style="width:100%;margin-top:18px">Entrar no painel</button>
   <div class="err" id="lerr" role="alert"></div>
 </form>
 
 <div id="app" hidden>
   <nav aria-label="Menu">
-    <div class="logo">Montra<small>Admin 2.0</small></div>
+    <div class="logo">Montra<small>ADMINISTRAÇÃO</small></div>
+    <div class="nav-label">Menu principal</div>
     <button class="nv" data-v="dash" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Painel</button>
     <button class="nv" data-v="ads"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>Anúncios</button>
     <button class="nv" data-v="sel"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg>Vendedores</button>
-    <div class="sup">Suporte Montra<br><a id="supwa" target="_blank" rel="noopener noreferrer">WhatsApp 835 589 644</a></div>
+    <div class="sup">Precisas de ajuda?<br><a id="supwa" target="_blank" rel="noopener noreferrer">WhatsApp 835 589 644</a></div>
   </nav>
+
   <main>
     <div class="top">
       <input class="q" id="gq" type="search" placeholder="Pesquisar nome, vendedor ou WhatsApp" aria-label="Pesquisa global">
-      <button class="btn ln" id="rf" title="Atualizar">Atualizar</button>
+      <button class="btn ln" id="rf" title="Atualizar">↻ Atualizar</button>
       <select id="th" aria-label="Tema de cores"></select>
-      <label class="mt" style="display:flex;align-items:center;gap:4px;white-space:nowrap"><input type="checkbox" id="au" style="width:auto;min-height:0"> Auto (60 s)</label>
+      <label class="mt" style="display:flex;align-items:center;gap:5px;white-space:nowrap"><input type="checkbox" id="au" style="width:auto;min-height:0"> Auto 60 s</label>
       <button class="btn ln" id="out">Sair</button>
     </div>
     <div id="msg" class="err" role="alert"></div>
 
     <section id="v-dash">
-      <h2>Painel</h2>
+      <div class="page-head">
+        <div><h1>Visão geral</h1><p>Acompanha o desempenho da Montra num só lugar.</p></div>
+        <div class="live">Painel administrativo</div>
+      </div>
       <div class="grid" id="stats"></div>
-      <div class="card pad"><b>Anúncios enviados nos últimos 14 dias</b><div class="bars" id="bars"></div><div class="bl" id="bl"></div></div>
-      <div class="note" id="statnote"></div>
-      <button class="btn ln sm" id="csv">Exportar estatísticas (CSV)</button>
-      <div class="card pad"><b>Histórico local de ações</b>
+
+      <div class="card pad">
+        <div class="panel-head">
+          <div><b>Atividade dos anúncios</b><div class="note">Novos anúncios recebidos nos últimos 14 dias</div></div>
+          <span class="tag">Últimos 14 dias</span>
+        </div>
+        <div class="chart-wrap">
+          <div><div class="bars" id="bars"></div><div class="bl" id="bl"></div></div>
+          <div class="chart-side">
+            <div><strong id="charttotal">0</strong><span>Anúncios no período</span></div>
+            <div><strong id="chartavg">0</strong><span>Média diária</span></div>
+            <div class="mini-line"><i id="chartprogress" style="width:0%"></i></div>
+            <span id="chartpeak">Sem atividade registada</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-head" style="margin-top:22px">
+        <div><b>Relatórios e atividade</b><div class="note">Resumo e histórico de gestão</div></div>
+        <button class="btn ln sm" id="csv">↓ Exportar CSV</button>
+      </div>
+      <div class="card pad">
+        <b>Histórico de ações</b>
         <div class="note">Guardado apenas neste navegador. Não é uma auditoria oficial.</div>
-        <ul class="hist" id="hist"></ul></div>
+        <ul class="hist" id="hist"></ul>
+      </div>
+      <div class="note" id="statnote"></div>
     </section>
 
     <section id="v-ads" hidden>
-      <h2>Anúncios</h2>
+      <div class="page-head">
+        <div><h1>Gestão de anúncios</h1><p>Revê, aprova e gere os anúncios publicados na Montra.</p></div>
+      </div>
       <div class="tabs"><button class="btn" id="t-pending">Pendentes</button><button class="btn ln" id="t-approved">Aprovados</button></div>
       <div class="filters">
-        <input id="fq" type="search" placeholder="Pesquisar (nome, vendedor, WhatsApp)" aria-label="Pesquisar anúncios">
+        <input id="fq" type="search" placeholder="Pesquisar anúncio, vendedor ou WhatsApp" aria-label="Pesquisar anúncios">
         <select id="fc" aria-label="Categoria"><option value="">Todas as categorias</option></select>
         <select id="fp" aria-label="Período"><option value="">Qualquer data</option><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30">Últimos 30 dias</option></select>
         <select id="fs" aria-label="Ordenar"><option value="dn">Mais recentes</option><option value="da">Mais antigos</option><option value="pa">Preço crescente</option><option value="pd">Preço decrescente</option></select>
       </div>
       <div class="note" id="sum" aria-live="polite"></div>
       <div class="list" id="list"></div>
-      <div style="text-align:center;margin-top:14px"><button class="btn ln" id="more" hidden>Carregar mais</button></div>
+      <div style="text-align:center;margin-top:18px"><button class="btn ln" id="more" hidden>Carregar mais</button></div>
     </section>
 
     <section id="v-sel" hidden>
-      <h2>Vendedores</h2>
-      <input id="sq" type="search" placeholder="Pesquisar por nome ou número" aria-label="Pesquisar vendedores" style="margin-bottom:8px">
+      <div class="page-head">
+        <div><h1>Vendedores</h1><p>Consulta os vendedores identificados pelos números dos anúncios.</p></div>
+      </div>
+      <input id="sq" type="search" placeholder="Pesquisar por nome ou número" aria-label="Pesquisar vendedores" style="margin-bottom:10px">
       <div class="note" id="ssum"></div>
       <div id="slist"></div>
     </section>
@@ -186,11 +290,10 @@ function waLink(raw, text) {
   if (d.length < 11 || d.length > 14) return "";
   return "https://wa.me/" + d + (text ? "?text=" + encodeURIComponent(text) : "");
 }
-const confirmText = nome => "Olá! Recebemos o seu anúncio «" + nome + "» no Montra. Para o aprovar, envie uma foto do produto, do trabalho feito ou do local, com a data de hoje escrita num papel.";
+const confirmText = nome => "Olá! Recebemos o seu anúncio «" + nome + "» na Montra. Para o aprovar, envie uma foto do produto, do trabalho feito ou do local, com a data de hoje escrita num papel.";
 
 $("supwa").href = "https://wa.me/" + WA_OFFICIAL;
 
-// ---- histórico local
 const HK = "montra_admin_hist";
 function hist(a) {
   try { const l = JSON.parse(localStorage.getItem(HK) || "[]"); l.unshift({ t: Date.now(), a }); localStorage.setItem(HK, JSON.stringify(l.slice(0, 30))); } catch (e) {}
@@ -201,7 +304,6 @@ function drawHist() {
   $("hist").replaceChildren(...(l.length ? l.map(x => h("li", { text: fmt(x.t) + " — " + x.a })) : [h("li", { text: "Ainda sem ações registadas." })]));
 }
 
-// ---- temas
 const THEMES = [["verde", "Verde claro"], ["escuro", "Verde escuro"], ["oceano", "Oceano"], ["sol", "Pôr do sol"], ["noite", "Noite azul"], ["contraste", "Alto contraste"]];
 $("th").replaceChildren(...THEMES.map(([v, l]) => h("option", { value: v, text: l })));
 function theme(t) {
@@ -212,11 +314,9 @@ function theme(t) {
 theme((() => { try { return localStorage.getItem("montra_theme"); } catch (e) {} })() || (matchMedia("(prefers-color-scheme:dark)").matches ? "escuro" : "verde"));
 $("th").onchange = e => theme(e.target.value);
 
-// ---- ligação
 function net() { $("off").hidden = navigator.onLine; }
 addEventListener("online", net); addEventListener("offline", net); net();
 
-// ---- sessão
 function show(name) { $("login").hidden = name !== "login"; $("app").hidden = name !== "app"; }
 async function ensureAdmin() {
   const { data: s } = await db.auth.getSession();
@@ -245,11 +345,10 @@ $("login").addEventListener("submit", async e => {
     if (error) throw error;
     $("pw").value = ""; await enter();
   } catch (err) { $("lerr").textContent = /invalid login/i.test(err.message) ? "Email ou palavra-passe incorretos." : err.message; }
-  finally { b.disabled = false; b.textContent = "Entrar"; }
+  finally { b.disabled = false; b.textContent = "Entrar no painel"; }
 });
 $("out").onclick = async () => { await db.auth.signOut(); };
 
-// ---- dados (carrega todas as linhas visíveis em blocos de 1000)
 async function refresh() {
   if (loading) return; loading = true; msg(""); $("rf").disabled = true;
   try {
@@ -270,38 +369,71 @@ async function refresh() {
 $("rf").onclick = refresh;
 $("au").onchange = e => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => { if (navigator.onLine && !document.hidden) refresh(); }, 60000); };
 
-// ---- navegação
 function go(v) {
   view = v;
   ["dash", "ads", "sel"].forEach(k => $("v-" + k).hidden = k !== v);
-  document.querySelectorAll(".nv").forEach(b => b.toggleAttribute("aria-current", b.dataset.v === v) || (b.dataset.v === v && b.setAttribute("aria-current", "page")));
-  document.querySelectorAll(".nv").forEach(b => { if (b.dataset.v !== v) b.removeAttribute("aria-current"); else b.setAttribute("aria-current", "page"); });
+  document.querySelectorAll(".nv").forEach(b => {
+    if (b.dataset.v === v) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
 }
 document.querySelectorAll(".nv").forEach(b => b.onclick = () => go(b.dataset.v));
 $("gq").addEventListener("input", e => {
   const q = e.target.value;
-  if (view === "sel") { $("sq").value = q; drawSellers(); } else { $("fq").value = q; go("ads"); shown = PAGE; drawAds(); }
+  if (view === "sel") { $("sq").value = q; drawSellers(); }
+  else { $("fq").value = q; go("ads"); shown = PAGE; drawAds(); }
 });
 
-// ---- dashboard
 let statRows = [];
 function drawStats() {
   const t0 = day(Date.now()), t7 = t0 - 6 * 864e5;
   const p = all.filter(x => x.status === "pending").length, a = all.filter(x => x.status === "approved").length;
-  const decided = a, den = p + a;
+  const den = p + a;
+  const sellers = new Set(all.map(x => num(x.whatsapp)).filter(Boolean)).size;
+  const today = all.filter(x => day(x.created_at) >= t0).length;
+  const week = all.filter(x => day(x.created_at) >= t7).length;
+  const rate = den ? Math.round(a / den * 100) : 0;
+
   statRows = [
-    ["Total de anúncios", all.length], ["Pendentes", p], ["Aprovados", a],
-    ["Vendedores (números únicos)", new Set(all.map(x => num(x.whatsapp)).filter(Boolean)).size],
-    ["Publicados hoje", all.filter(x => day(x.created_at) >= t0).length],
-    ["Últimos 7 dias", all.filter(x => day(x.created_at) >= t7).length],
-    ["Taxa de aprovação", den ? Math.round(decided / den * 100) + "%" : "—"]
+    ["Total de anúncios", all.length, "▧", "Todos os registos visíveis"],
+    ["Pendentes", p, "◷", "Aguardam aprovação"],
+    ["Aprovados", a, "✓", "Anúncios publicados"],
+    ["Vendedores", sellers, "♙", "Números únicos"],
+    ["Recebidos hoje", today, "↗", "Novos anúncios hoje"],
+    ["Últimos 7 dias", week, "▤", "Anúncios recebidos"],
+    ["Taxa de aprovação", den ? rate + "%" : "—", "％", "Entre pendentes e aprovados"]
   ];
-  $("stats").replaceChildren(...statRows.map(([l, v]) => h("div", { class: "card stat" }, h("b", { text: String(v) }), h("span", { text: l }))));
+
+  const icons = ["▧","◷","✓","♙","↗","▤","％"];
+  $("stats").replaceChildren(...statRows.map(([l, v], i) =>
+    h("div", { class: "card stat" },
+      h("div", { class: "stat-top" },
+        h("span", { class: "stat-icon", text: icons[i] }),
+        h("small", { text: i === 1 ? "Por rever" : i === 2 ? "No site" : "" })
+      ),
+      h("b", { text: String(v) }),
+      h("span", { text: l })
+    )
+  ));
+
   const days = [...Array(14)].map((_, i) => t0 - (13 - i) * 864e5);
-  const cnt = days.map(d => all.filter(x => day(x.created_at) === d).length), mx = Math.max(1, ...cnt);
-  $("bars").replaceChildren(...cnt.map(c => { const b = h("div"); b.style.height = (c / mx * 100) + "%"; b.title = c + " anúncios"; b.append(h("i", { text: c || "" })); return b; }));
+  const cnt = days.map(d => all.filter(x => day(x.created_at) === d).length);
+  const mx = Math.max(1, ...cnt);
+  const total = cnt.reduce((s, n) => s + n, 0);
+  const peak = Math.max(0, ...cnt);
+  $("bars").replaceChildren(...cnt.map(c => {
+    const b = h("div");
+    b.style.height = Math.max(c ? 5 : 2, c / mx * 100) + "%";
+    b.title = c + " anúncios";
+    b.append(h("i", { text: c || "" }));
+    return b;
+  }));
   $("bl").replaceChildren(...days.map(d => h("span", { text: new Date(d).getDate() })));
-  $("statnote").textContent = "Calculado com as " + all.length + " linhas que a tua conta consegue ler. A taxa de aprovação ignora anúncios já rejeitados (apagados), por isso é uma aproximação. O total exato depende das regras RLS.";
+  $("charttotal").textContent = total;
+  $("chartavg").textContent = (total / 14).toFixed(1).replace(".", ",");
+  $("chartprogress").style.width = (peak ? 100 : 0) + "%";
+  $("chartpeak").textContent = peak ? "Pico: " + peak + " anúncio(s) num dia" : "Sem atividade registada";
+  $("statnote").textContent = "Estatísticas calculadas com as " + all.length + " linhas que a tua conta consegue ler. A taxa de aprovação não inclui anúncios rejeitados ou apagados. O total depende das permissões RLS do Supabase.";
 }
 $("csv").onclick = () => {
   const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
@@ -310,7 +442,6 @@ $("csv").onclick = () => {
   document.body.append(a); a.click(); a.remove(); toast("CSV exportado.");
 };
 
-// ---- anúncios
 function fillCats() {
   const sel = $("fc"), cur = sel.value;
   const cats = [...new Set(all.map(x => x.category).filter(Boolean))].sort();
@@ -328,16 +459,18 @@ function filtered() {
 }
 function setTab(t) {
   tab = t; shown = PAGE;
-  $("t-pending").className = "btn" + (t === "pending" ? "" : " ln"); $("t-approved").className = "btn" + (t === "approved" ? "" : " ln");
+  $("t-pending").className = "btn" + (t === "pending" ? "" : " ln");
+  $("t-approved").className = "btn" + (t === "approved" ? "" : " ln");
   drawAds();
 }
-$("t-pending").onclick = () => setTab("pending"); $("t-approved").onclick = () => setTab("approved");
+$("t-pending").onclick = () => setTab("pending");
+$("t-approved").onclick = () => setTab("approved");
 ["fq", "fc", "fp", "fs"].forEach(id => $(id).addEventListener(id === "fq" ? "input" : "change", () => { shown = PAGE; drawAds(); }));
 $("more").onclick = () => { shown += PAGE; drawAds(); };
 
 function drawAds() {
   const r = filtered(), list = $("list");
-  $("sum").textContent = r.length + (r.length === 1 ? " anúncio" : " anúncios") + (r.length > shown ? " (a mostrar " + shown + ")" : "");
+  $("sum").textContent = r.length + (r.length === 1 ? " anúncio encontrado" : " anúncios encontrados") + (r.length > shown ? " · a mostrar " + shown : "");
   list.replaceChildren(...(r.length ? r.slice(0, shown).map(card) : [h("div", { class: "empty", text: "Nenhum anúncio corresponde aos filtros." })]));
   $("more").hidden = r.length <= shown;
 }
@@ -369,9 +502,10 @@ function card(p) {
   const img = safeUrl(p.image_url);
   const ds = h("p", { class: "ds", text: p.description || "" });
   const rm = h("button", { class: "btn bad", type: "button", disabled: off, text: pend ? "Rejeitar" : "Remover", onclick: () => {
-    if (confirm((pend ? "Rejeitar e apagar" : "Remover do site") + " «" + p.name + "»? Esta ação não pode ser desfeita.")) mutate(p, "remove"); } });
+    if (confirm((pend ? "Rejeitar e apagar" : "Remover do site") + " «" + p.name + "»? Esta ação não pode ser desfeita.")) mutate(p, "remove");
+  } });
   return h("article", { class: "card it" },
-    h("img", { src: img, alt: p.name || "", loading: "lazy", decoding: "async", onclick: () => img && lightbox(img) }),
+    img ? h("img", { src: img, alt: p.name || "", loading: "lazy", decoding: "async", onclick: () => lightbox(img) }) : h("div", { style: "height:205px;background:var(--bg);display:grid;place-items:center;color:var(--mu)", text: "Sem fotografia" }),
     h("div", { class: "bd" },
       h("div", { class: "pr", text: money(p.price_mzn) }),
       h("div", { text: p.name || "" }),
@@ -379,9 +513,12 @@ function card(p) {
       h("div", { class: "mt", text: "Vendedor: " + (p.seller_name || "—") }),
       h("div", { class: "mt", text: "WhatsApp: " + (p.whatsapp || "sem contacto") }),
       h("div", { class: "mt", text: "Enviado: " + fmt(p.created_at) }),
-      ds, h("button", { class: "btn ln sm", type: "button", style: "margin-top:6px;align-self:flex-start", text: "Ver descrição completa", onclick: e => { const o = ds.classList.toggle("open"); e.target.textContent = o ? "Recolher" : "Ver descrição completa"; } }),
+      ds,
+      h("button", { class: "btn ln sm", type: "button", style: "margin-top:7px;align-self:flex-start", text: "Ver descrição completa", onclick: e => { const o = ds.classList.toggle("open"); e.target.textContent = o ? "Recolher" : "Ver descrição completa"; } }),
       wa && h("a", { class: "btn ln sm", style: "margin-top:8px", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Confirmar no WhatsApp" }),
-      h("div", { class: "acts" }, pend && h("button", { class: "btn", type: "button", disabled: off, text: busy.has(p.id) ? "A processar..." : "Aprovar", onclick: () => mutate(p, "approve") }), rm)));
+      h("div", { class: "acts" }, pend && h("button", { class: "btn", type: "button", disabled: off, text: busy.has(p.id) ? "A processar..." : "Aprovar", onclick: () => mutate(p, "approve") }), rm)
+    )
+  );
 }
 function lightbox(src) {
   const l = h("div", { id: "lb", role: "dialog", "aria-label": "Imagem ampliada", onclick: () => l.remove() }, h("img", { src, alt: "" }));
@@ -389,7 +526,6 @@ function lightbox(src) {
   addEventListener("keydown", k); document.body.append(l);
 }
 
-// ---- vendedores
 function drawSellers() {
   const q = norm($("sq").value.trim()), qd = $("sq").value.replace(/\D/g, "");
   const m = new Map();
@@ -400,14 +536,15 @@ function drawSellers() {
   });
   const r = [...m.values()].filter(s => !q || [...s.names].some(n => norm(n).includes(q)) || (qd.length >= 3 && s.num.includes(qd)))
     .sort((a, b) => b.ads.length - a.ads.length);
-  $("ssum").textContent = r.length + " vendedores (agrupados pelo número de WhatsApp dos anúncios)";
+  $("ssum").textContent = r.length + " vendedores agrupados pelo número de WhatsApp dos anúncios";
   $("slist").replaceChildren(...(r.length ? r.slice(0, 100).map(s => {
     const w = s.num ? waLink(s.num) : "";
     return h("details", { class: "card v" },
       h("summary", {}, h("span", { text: [...s.names].join(" / ") || "Sem nome" }), h("span", { class: "tag", text: s.ads.length + (s.ads.length === 1 ? " anúncio" : " anúncios") })),
       h("div", { class: "mt", text: "WhatsApp: " + (s.num ? "+" + s.num : "sem contacto") }),
-      w && h("a", { class: "btn ln sm", style: "margin-top:6px", href: w, target: "_blank", rel: "noopener noreferrer", text: "Abrir WhatsApp" }),
-      h("ul", {}, s.ads.map(a => h("li", { text: a.name + " — " + (a.status === "approved" ? "aprovado" : "pendente") + " — " + fmt(a.created_at) }))));
+      w && h("a", { class: "btn ln sm", style: "margin-top:8px", href: w, target: "_blank", rel: "noopener noreferrer", text: "Abrir WhatsApp" }),
+      h("ul", {}, s.ads.map(a => h("li", { text: a.name + " — " + (a.status === "approved" ? "aprovado" : "pendente") + " — " + fmt(a.created_at) })))
+    );
   }) : [h("div", { class: "empty", text: "Nenhum vendedor encontrado." })]));
 }
 $("sq").addEventListener("input", drawSellers);
