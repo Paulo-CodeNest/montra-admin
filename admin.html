@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -47,6 +46,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--g);outline-offset:2px}
 input,select{min-height:44px;padding:7px 12px;border:1px solid var(--ln);border-radius:11px;background:var(--cd);width:100%;outline:none}
 input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 12%,transparent)}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--g);flex:none}
 #app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 nav{background:var(--cd);border-right:1px solid var(--ln);padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:7px}
 .logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--g);padding:0 12px 30px}
@@ -56,6 +56,7 @@ nav{background:var(--cd);border-right:1px solid var(--ln);padding:24px 16px;posi
 .nv:hover{background:var(--bg);color:var(--ink)}
 .nv[aria-current=page]{background:var(--gs);color:var(--g)}
 .nv svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv .cnt{margin-left:auto;background:var(--g);color:var(--on);font-size:11px;font-weight:800;border-radius:99px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center}
 .sup{margin-top:auto;font-size:13px;color:var(--mu);padding:15px 12px;border-top:1px solid var(--ln)}
 .sup a{color:var(--g);font-weight:800;text-decoration:none}
 main{min-width:0;padding:0 34px 90px;max-width:1600px;width:100%;margin:auto}
@@ -114,6 +115,11 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
 .v summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:700;align-items:center}
 .v ul{margin:10px 0 0;padding-left:18px}
 .hist li{font-size:13px;margin-bottom:6px;color:var(--mu)}
+.bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bulk label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--mu);cursor:pointer}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rhead label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);cursor:pointer}
+.it.picked{border-color:var(--g);box-shadow:0 0 0 2px color-mix(in srgb,var(--g) 25%,transparent)}
 #toasts{position:fixed;right:16px;bottom:85px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:calc(100% - 32px)}
 .ts{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:var(--sh);animation:in .2s}
 .ts.e{background:var(--er);color:#fff}
@@ -131,8 +137,9 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
   #app{display:block}
   nav{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--ln);z-index:10;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -5px 20px rgba(0,0,0,.04)}
   .logo,.sup,.nav-label{display:none}
-  .nv{flex-direction:column;gap:3px;font-size:11px;padding:7px 17px;flex:1;justify-content:center}
+  .nv{flex-direction:column;gap:3px;font-size:11px;padding:7px 10px;flex:1;justify-content:center;position:relative}
   .nv svg{width:19px;height:19px}
+  .nv .cnt{position:absolute;top:2px;right:6px;margin:0;min-width:17px;height:17px;font-size:10px}
   main{padding:0 15px 100px}
   .top{padding:10px 0}
   .top .q{min-width:100%;max-width:none;order:0}
@@ -151,7 +158,7 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
   .list{grid-template-columns:1fr}
   .it img{height:220px}
 }
-@media(max-width:380px){.nv{padding:7px 10px}.grid{grid-template-columns:1fr 1fr}.stat b{font-size:23px}}
+@media(max-width:380px){.nv{padding:7px 6px}.grid{grid-template-columns:1fr 1fr}.stat b{font-size:23px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -173,6 +180,7 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
     <div class="nav-label">Menu principal</div>
     <button class="nv" data-v="dash" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Painel</button>
     <button class="nv" data-v="ads"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>Anúncios</button>
+    <button class="nv" data-v="reqs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Pedidos<span class="cnt" id="reqcnt" hidden></span></button>
     <button class="nv" data-v="sel"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg>Vendedores</button>
     <div class="sup">Precisas de ajuda?<br><a id="supwa" target="_blank" rel="noopener noreferrer">WhatsApp 835 589 644</a></div>
   </nav>
@@ -238,6 +246,22 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
       <div style="text-align:center;margin-top:18px"><button class="btn ln" id="more" hidden>Carregar mais</button></div>
     </section>
 
+    <section id="v-reqs" hidden>
+      <div class="page-head">
+        <div><h1>Pedidos de compradores</h1><p>Revê, aprova e apaga os pedidos que os compradores publicam.</p></div>
+      </div>
+      <div class="tabs"><button class="btn" id="rt-pending">Pendentes</button><button class="btn ln" id="rt-approved">Aprovados</button></div>
+      <input id="rq" type="search" placeholder="Pesquisar pedido, comprador ou WhatsApp" aria-label="Pesquisar pedidos" style="margin-bottom:12px">
+      <div class="bulk">
+        <label><input type="checkbox" id="rall"> Selecionar todos</label>
+        <button class="btn bad sm" id="rdelsel" disabled>Apagar selecionados</button>
+        <button class="btn sm" id="rappsel" disabled>Aprovar selecionados</button>
+      </div>
+      <div class="note" id="rsum" aria-live="polite"></div>
+      <div class="list" id="rlist"></div>
+      <div style="text-align:center;margin-top:18px"><button class="btn ln" id="rmore" hidden>Carregar mais</button></div>
+    </section>
+
     <section id="v-sel" hidden>
       <div class="page-head">
         <div><h1>Vendedores</h1><p>Consulta os vendedores identificados pelos números dos anúncios.</p></div>
@@ -262,6 +286,8 @@ let db = null;
 try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.error(e); }
 
 let all = [], tab = "pending", shown = PAGE, view = "dash", timer = null, loading = false;
+let reqs = [], rtab = "pending", rshown = PAGE;
+const rsel = new Set();
 const busy = new Set();
 
 const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
@@ -291,6 +317,7 @@ function waLink(raw, text) {
   return "https://wa.me/" + d + (text ? "?text=" + encodeURIComponent(text) : "");
 }
 const confirmText = nome => "Olá! Recebemos o seu anúncio «" + nome + "» na Montra. Para o aprovar, envie uma foto do produto, do trabalho feito ou do local, com a data de hoje escrita num papel.";
+const reqText = t => "Olá! Recebemos o seu pedido «" + t + "» na Montra. Vamos publicá-lo para que os vendedores o possam contactar.";
 
 $("supwa").href = "https://wa.me/" + WA_OFFICIAL;
 
@@ -330,7 +357,7 @@ async function init() {
   const { data } = await db.auth.getSession();
   const u = data.session && data.session.user;
   if (u && !u.is_anonymous) await enter(); else show("login");
-  db.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { all = []; show("login"); } });
+  db.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { all = []; reqs = []; rsel.clear(); show("login"); } });
 }
 async function enter() {
   try { await ensureAdmin(); }
@@ -349,29 +376,41 @@ $("login").addEventListener("submit", async e => {
 });
 $("out").onclick = async () => { await db.auth.signOut(); };
 
+async function fetchAll(table, cols) {
+  const rows = [];
+  for (let from = 0; ; from += CHUNK) {
+    const { data, error } = await db.from(table).select(cols)
+      .order("created_at", { ascending: false }).range(from, from + CHUNK - 1);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < CHUNK) break;
+  }
+  return rows;
+}
+
 async function refresh() {
   if (loading) return; loading = true; msg(""); $("rf").disabled = true;
   try {
-    const rows = [];
-    for (let from = 0; ; from += CHUNK) {
-      const { data, error } = await db.from("products")
-        .select("id,status,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at")
-        .order("created_at", { ascending: false }).range(from, from + CHUNK - 1);
-      if (error) throw error;
-      rows.push(...data);
-      if (data.length < CHUNK) break;
-    }
-    all = rows; shown = PAGE;
+    all = await fetchAll("products", "id,status,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at");
+    shown = PAGE;
     fillCats(); drawStats(); drawAds(); drawSellers();
   } catch (e) { msg("Erro ao carregar dados: " + (navigator.onLine ? e.message : "sem ligação à internet.")); }
-  finally { loading = false; $("rf").disabled = false; }
+  try {
+    reqs = await fetchAll("requests", "id,status,title,description,category,budget_mzn,buyer_name,whatsapp,created_at");
+    rshown = PAGE;
+  } catch (e) {
+    reqs = [];
+    msg((($("msg").textContent) ? $("msg").textContent + " | " : "") + "Pedidos: " + (navigator.onLine ? e.message : "sem ligação à internet."));
+  }
+  drawReqs(); drawStats();
+  loading = false; $("rf").disabled = false;
 }
 $("rf").onclick = refresh;
 $("au").onchange = e => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => { if (navigator.onLine && !document.hidden) refresh(); }, 60000); };
 
 function go(v) {
   view = v;
-  ["dash", "ads", "sel"].forEach(k => $("v-" + k).hidden = k !== v);
+  ["dash", "ads", "reqs", "sel"].forEach(k => $("v-" + k).hidden = k !== v);
   document.querySelectorAll(".nv").forEach(b => {
     if (b.dataset.v === v) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
@@ -381,6 +420,7 @@ document.querySelectorAll(".nv").forEach(b => b.onclick = () => go(b.dataset.v))
 $("gq").addEventListener("input", e => {
   const q = e.target.value;
   if (view === "sel") { $("sq").value = q; drawSellers(); }
+  else if (view === "reqs") { $("rq").value = q; rshown = PAGE; drawReqs(); }
   else { $("fq").value = q; go("ads"); shown = PAGE; drawAds(); }
 });
 
@@ -393,6 +433,7 @@ function drawStats() {
   const today = all.filter(x => day(x.created_at) >= t0).length;
   const week = all.filter(x => day(x.created_at) >= t7).length;
   const rate = den ? Math.round(a / den * 100) : 0;
+  const rp = reqs.filter(x => x.status === "pending").length;
 
   statRows = [
     ["Total de anúncios", all.length, "▧", "Todos os registos visíveis"],
@@ -401,20 +442,24 @@ function drawStats() {
     ["Vendedores", sellers, "♙", "Números únicos"],
     ["Recebidos hoje", today, "↗", "Novos anúncios hoje"],
     ["Últimos 7 dias", week, "▤", "Anúncios recebidos"],
-    ["Taxa de aprovação", den ? rate + "%" : "—", "％", "Entre pendentes e aprovados"]
+    ["Taxa de aprovação", den ? rate + "%" : "—", "％", "Entre pendentes e aprovados"],
+    ["Pedidos pendentes", rp, "✉", "Pedidos de compradores por rever"]
   ];
 
-  const icons = ["▧","◷","✓","♙","↗","▤","％"];
+  const icons = ["▧", "◷", "✓", "♙", "↗", "▤", "％", "✉"];
   $("stats").replaceChildren(...statRows.map(([l, v], i) =>
     h("div", { class: "card stat" },
       h("div", { class: "stat-top" },
         h("span", { class: "stat-icon", text: icons[i] }),
-        h("small", { text: i === 1 ? "Por rever" : i === 2 ? "No site" : "" })
+        h("small", { text: i === 1 || i === 7 ? "Por rever" : i === 2 ? "No site" : "" })
       ),
       h("b", { text: String(v) }),
       h("span", { text: l })
     )
   ));
+
+  const rc = $("reqcnt");
+  rc.textContent = rp; rc.hidden = !rp;
 
   const days = [...Array(14)].map((_, i) => t0 - (13 - i) * 864e5);
   const cnt = days.map(d => all.filter(x => day(x.created_at) === d).length);
@@ -526,6 +571,119 @@ function lightbox(src) {
   addEventListener("keydown", k); document.body.append(l);
 }
 
+/* ---------- pedidos de compradores ---------- */
+function rFiltered() {
+  const q = norm($("rq").value.trim()), qd = $("rq").value.replace(/\D/g, "");
+  return reqs.filter(x => x.status === rtab &&
+    (!q || norm(x.title).includes(q) || norm(x.buyer_name).includes(q) || norm(x.description).includes(q) || (qd.length >= 3 && num(x.whatsapp).includes(qd))))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+}
+function setRTab(t) {
+  rtab = t; rshown = PAGE; rsel.clear();
+  $("rt-pending").className = "btn" + (t === "pending" ? "" : " ln");
+  $("rt-approved").className = "btn" + (t === "approved" ? "" : " ln");
+  drawReqs();
+}
+$("rt-pending").onclick = () => setRTab("pending");
+$("rt-approved").onclick = () => setRTab("approved");
+$("rq").addEventListener("input", () => { rshown = PAGE; drawReqs(); });
+$("rmore").onclick = () => { rshown += PAGE; drawReqs(); };
+
+function drawReqs() {
+  const ids = new Set(reqs.map(x => x.id));
+  [...rsel].forEach(i => { if (!ids.has(i)) rsel.delete(i); });
+
+  const r = rFiltered(), vis = r.slice(0, rshown);
+  $("rsum").textContent = r.length + (r.length === 1 ? " pedido encontrado" : " pedidos encontrados") + (r.length > rshown ? " · a mostrar " + rshown : "");
+  $("rlist").replaceChildren(...(r.length ? vis.map(reqCard) : [h("div", { class: "empty", text: "Nenhum pedido neste separador." })]));
+  $("rmore").hidden = r.length <= rshown;
+
+  const n = rsel.size;
+  $("rdelsel").textContent = n ? "Apagar selecionados (" + n + ")" : "Apagar selecionados";
+  $("rdelsel").disabled = !n || !navigator.onLine;
+  $("rappsel").textContent = n ? "Aprovar selecionados (" + n + ")" : "Aprovar selecionados";
+  $("rappsel").disabled = !n || rtab !== "pending" || !navigator.onLine;
+  $("rappsel").hidden = rtab !== "pending";
+  $("rall").checked = vis.length > 0 && vis.every(x => rsel.has(x.id));
+  $("rall").disabled = !vis.length;
+}
+$("rall").onchange = e => {
+  const vis = rFiltered().slice(0, rshown);
+  vis.forEach(x => e.target.checked ? rsel.add(x.id) : rsel.delete(x.id));
+  drawReqs();
+};
+
+function reqCard(r) {
+  const off = busy.has(r.id) || !navigator.onLine, pend = r.status === "pending";
+  const wa = waLink(r.whatsapp, reqText(r.title));
+  const cb = h("input", { type: "checkbox", "aria-label": "Selecionar pedido " + r.title, onchange: e => { e.target.checked ? rsel.add(r.id) : rsel.delete(r.id); drawReqs(); } });
+  cb.checked = rsel.has(r.id);
+  const ds = h("p", { class: "ds", text: r.description || "" });
+  return h("article", { class: "card it" + (rsel.has(r.id) ? " picked" : "") },
+    h("div", { class: "bd" },
+      h("div", { class: "rhead" },
+        h("label", {}, cb, "Selecionar"),
+        h("span", { class: "tag", text: r.category || "Sem categoria" })
+      ),
+      h("div", { class: "pr", text: r.budget_mzn ? "Até " + money(r.budget_mzn) : "Sem orçamento" }),
+      h("div", { text: "Procuro: " + (r.title || "") }),
+      h("div", { class: "mt", text: "Comprador: " + (r.buyer_name || "—") }),
+      h("div", { class: "mt", text: "WhatsApp: " + (r.whatsapp || "sem contacto") }),
+      h("div", { class: "mt", text: "Enviado: " + fmt(r.created_at) }),
+      r.description && ds,
+      wa && h("a", { class: "btn ln sm", style: "margin-top:8px;align-self:flex-start", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Contactar no WhatsApp" }),
+      h("div", { class: "acts" },
+        pend && h("button", { class: "btn", type: "button", disabled: off, text: busy.has(r.id) ? "A processar..." : "Aprovar", onclick: () => approveReqs([r.id]) }),
+        h("button", { class: "btn bad", type: "button", disabled: off, text: pend ? "Rejeitar" : "Apagar", onclick: () => deleteReqs([r.id]) })
+      )
+    )
+  );
+}
+
+async function approveReqs(ids) {
+  ids = ids.filter(i => !busy.has(i));
+  if (!ids.length) return;
+  ids.forEach(i => busy.add(i)); drawReqs();
+  try {
+    await ensureAdmin();
+    const { data, error } = await db.from("requests").update({ status: "approved" }).in("id", ids).select("id");
+    if (error) throw error;
+    if (!data.length) throw new Error("Nada foi alterado. Verifica as regras (RLS) do Supabase.");
+    const ok = new Set(data.map(x => x.id));
+    reqs.forEach(x => { if (ok.has(x.id)) x.status = "approved"; });
+    ok.forEach(i => rsel.delete(i));
+    hist("Aprovou " + ok.size + (ok.size === 1 ? " pedido" : " pedidos"));
+    toast(ok.size === 1 ? "Pedido aprovado." : ok.size + " pedidos aprovados.");
+  } catch (e) { toast("Erro: " + e.message, true); }
+  finally { ids.forEach(i => busy.delete(i)); drawReqs(); drawStats(); }
+}
+
+async function deleteReqs(ids) {
+  ids = ids.filter(i => !busy.has(i));
+  if (!ids.length) return;
+  const first = reqs.find(x => x.id === ids[0]);
+  const q = ids.length === 1
+    ? "Apagar o pedido «" + (first ? first.title : "") + "»? Esta ação não pode ser desfeita."
+    : "Apagar " + ids.length + " pedidos? Esta ação não pode ser desfeita.";
+  if (!confirm(q)) return;
+  ids.forEach(i => busy.add(i)); drawReqs();
+  try {
+    await ensureAdmin();
+    const { data, error } = await db.from("requests").delete().in("id", ids).select("id");
+    if (error) throw error;
+    if (!data.length) throw new Error("Nada foi apagado. Verifica as regras (RLS) do Supabase.");
+    const gone = new Set(data.map(x => x.id));
+    reqs = reqs.filter(x => !gone.has(x.id));
+    gone.forEach(i => rsel.delete(i));
+    hist("Apagou " + gone.size + (gone.size === 1 ? " pedido" : " pedidos"));
+    toast(gone.size === 1 ? "Pedido apagado." : gone.size + " pedidos apagados.");
+  } catch (e) { toast("Erro: " + e.message, true); }
+  finally { ids.forEach(i => busy.delete(i)); drawReqs(); drawStats(); }
+}
+$("rdelsel").onclick = () => deleteReqs([...rsel]);
+$("rappsel").onclick = () => approveReqs([...rsel]);
+
+/* ---------- vendedores ---------- */
 function drawSellers() {
   const q = norm($("sq").value.trim()), qd = $("sq").value.replace(/\D/g, "");
   const m = new Map();
