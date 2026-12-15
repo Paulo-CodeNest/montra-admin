@@ -102,6 +102,8 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
 .it{overflow:hidden;display:flex;flex-direction:column;animation:in .25s}
 @keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 .it img{width:100%;height:205px;object-fit:cover;background:var(--ln);cursor:zoom-in;display:block}
+.it .gal{display:flex;gap:6px;padding:9px 15px 0;overflow-x:auto;scrollbar-width:none}
+.it .gal img{width:54px;height:54px;flex:none;border-radius:9px;object-fit:cover;border:1px solid var(--ln)}
 .bd{padding:15px;display:flex;flex-direction:column;gap:4px;flex:1}
 .pr{font-weight:850;font-size:19px;color:var(--g)}
 .mt{font-size:13px;color:var(--mu)}
@@ -292,6 +294,7 @@ const busy = new Set();
 
 const money = n => new Intl.NumberFormat("pt-MZ").format(Number(n) || 0) + " MZN";
 const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "";
+const productPics = p => [...new Set([p.image_url, ...(Array.isArray(p.images) ? p.images : [])].filter(u => safeUrl(u)))];
 const num = w => { let d = String(w || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); if (d.length === 9) d = "258" + d; return d; };
 const day = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
 const fmt = d => new Date(d).toLocaleString("pt-MZ", { dateStyle: "short", timeStyle: "short" });
@@ -391,7 +394,9 @@ async function fetchAll(table, cols) {
 async function refresh() {
   if (loading) return; loading = true; msg(""); $("rf").disabled = true;
   try {
-    all = await fetchAll("products", "id,status,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at");
+    const PC = "id,status,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at";
+    try { all = await fetchAll("products", PC + ",images"); }
+    catch (e) { all = await fetchAll("products", PC); }
     shown = PAGE;
     fillCats(); drawStats(); drawAds(); drawSellers();
   } catch (e) { msg("Erro ao carregar dados: " + (navigator.onLine ? e.message : "sem ligação à internet.")); }
@@ -532,8 +537,11 @@ async function mutate(p, kind) {
       const { data, error } = await db.from("products").delete().eq("id", p.id).select("id");
       if (error) throw error;
       if (!data.length) throw new Error("Nada foi apagado. Verifica as regras (RLS) do Supabase.");
-      const i = String(p.image_url || "").indexOf("/" + BUCKET + "/");
-      if (i >= 0) db.storage.from(BUCKET).remove([decodeURIComponent(p.image_url.slice(i + BUCKET.length + 2).split("?")[0])]).catch(() => {});
+      const files = productPics(p).map(u => {
+        const i = String(u).indexOf("/" + BUCKET + "/");
+        return i >= 0 ? decodeURIComponent(u.slice(i + BUCKET.length + 2).split("?")[0]) : null;
+      }).filter(Boolean);
+      if (files.length) db.storage.from(BUCKET).remove(files).catch(() => {});
       all = all.filter(x => x.id !== p.id);
       hist((p.status === "pending" ? "Rejeitou «" : "Removeu «") + p.name + "»"); toast("Anúncio apagado.");
     }
@@ -545,15 +553,20 @@ function card(p) {
   const off = busy.has(p.id) || !navigator.onLine, pend = p.status === "pending";
   const wa = pend ? waLink(p.whatsapp, confirmText(p.name)) : "";
   const img = safeUrl(p.image_url);
+  const pics = productPics(p);
+  const strip = pics.length > 1 && h("div", { class: "gal", "aria-label": pics.length + " fotografias" },
+    pics.map((u, i) => h("img", { src: u, alt: "Fotografia " + (i + 1) + " de " + pics.length, loading: "lazy", decoding: "async", onclick: () => lightbox(u) })));
   const ds = h("p", { class: "ds", text: p.description || "" });
   const rm = h("button", { class: "btn bad", type: "button", disabled: off, text: pend ? "Rejeitar" : "Remover", onclick: () => {
     if (confirm((pend ? "Rejeitar e apagar" : "Remover do site") + " «" + p.name + "»? Esta ação não pode ser desfeita.")) mutate(p, "remove");
   } });
   return h("article", { class: "card it" },
     img ? h("img", { src: img, alt: p.name || "", loading: "lazy", decoding: "async", onclick: () => lightbox(img) }) : h("div", { style: "height:205px;background:var(--bg);display:grid;place-items:center;color:var(--mu)", text: "Sem fotografia" }),
+    strip,
     h("div", { class: "bd" },
       h("div", { class: "pr", text: money(p.price_mzn) }),
       h("div", { text: p.name || "" }),
+      pics.length > 1 && h("div", { class: "mt", text: "Fotografias: " + pics.length }),
       h("div", {}, h("span", { class: "tag", text: p.category || "Sem categoria" })),
       h("div", { class: "mt", text: "Vendedor: " + (p.seller_name || "—") }),
       h("div", { class: "mt", text: "WhatsApp: " + (p.whatsapp || "sem contacto") }),
