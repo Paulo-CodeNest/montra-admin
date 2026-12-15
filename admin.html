@@ -183,6 +183,7 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
     <button class="nv" data-v="dash" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Painel</button>
     <button class="nv" data-v="ads"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg>Anúncios</button>
     <button class="nv" data-v="reqs"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Pedidos<span class="cnt" id="reqcnt" hidden></span></button>
+    <button class="nv" data-v="acc"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Contas</button>
     <button class="nv" data-v="sel"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg>Vendedores</button>
     <div class="sup">Precisas de ajuda?<br><a id="supwa" target="_blank" rel="noopener noreferrer">WhatsApp 835 589 644</a></div>
   </nav>
@@ -264,6 +265,18 @@ h2{font-size:19px;margin:25px 0 13px;letter-spacing:-.3px}
       <div style="text-align:center;margin-top:18px"><button class="btn ln" id="rmore" hidden>Carregar mais</button></div>
     </section>
 
+    <section id="v-acc" hidden>
+      <div class="page-head">
+        <div><h1>Contas</h1><p>Compradores e vendedores registados na Montra.</p></div>
+      </div>
+      <div class="filters" style="grid-template-columns:2fr 1fr">
+        <input id="aq" type="search" placeholder="Pesquisar por nome ou WhatsApp" aria-label="Pesquisar contas">
+        <select id="af" aria-label="Tipo de conta"><option value="">Todos os tipos</option><option value="seller">Vendedores</option><option value="buyer">Compradores</option></select>
+      </div>
+      <div class="note" id="asum" aria-live="polite"></div>
+      <div id="alist"></div>
+    </section>
+
     <section id="v-sel" hidden>
       <div class="page-head">
         <div><h1>Vendedores</h1><p>Consulta os vendedores identificados pelos números dos anúncios.</p></div>
@@ -289,6 +302,7 @@ try { db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e)
 
 let all = [], tab = "pending", shown = PAGE, view = "dash", timer = null, loading = false;
 let reqs = [], rtab = "pending", rshown = PAGE;
+let accs = [], accById = new Map();
 const rsel = new Set();
 const busy = new Set();
 
@@ -360,7 +374,7 @@ async function init() {
   const { data } = await db.auth.getSession();
   const u = data.session && data.session.user;
   if (u && !u.is_anonymous) await enter(); else show("login");
-  db.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { all = []; reqs = []; rsel.clear(); show("login"); } });
+  db.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") { all = []; reqs = []; accs = []; accById = new Map(); rsel.clear(); show("login"); } });
 }
 async function enter() {
   try { await ensureAdmin(); }
@@ -379,6 +393,13 @@ $("login").addEventListener("submit", async e => {
 });
 $("out").onclick = async () => { await db.auth.signOut(); };
 
+const WHO = { buyer: "Comprador", seller: "Vendedor" };
+function owner(uid) {
+  if (!uid) return h("div", { class: "mt", text: "Conta: sem conta (registo antigo)" });
+  const a = accById.get(uid);
+  return h("div", { class: "mt", text: "Conta: " + (a ? (a.name || "sem nome") + " · " + (WHO[a.role] || "Comprador") : "perfil não encontrado") });
+}
+
 async function fetchAll(table, cols) {
   const rows = [];
   for (let from = 0; ; from += CHUNK) {
@@ -395,19 +416,28 @@ async function refresh() {
   if (loading) return; loading = true; msg(""); $("rf").disabled = true;
   try {
     const PC = "id,status,name,description,price_mzn,category,image_url,seller_name,whatsapp,created_at";
-    try { all = await fetchAll("products", PC + ",images"); }
-    catch (e) { all = await fetchAll("products", PC); }
+    try { all = await fetchAll("products", PC + ",images,user_id"); }
+    catch (e1) {
+      try { all = await fetchAll("products", PC + ",images"); }
+      catch (e2) { all = await fetchAll("products", PC); }
+    }
     shown = PAGE;
     fillCats(); drawStats(); drawAds(); drawSellers();
   } catch (e) { msg("Erro ao carregar dados: " + (navigator.onLine ? e.message : "sem ligação à internet.")); }
   try {
-    reqs = await fetchAll("requests", "id,status,title,description,category,budget_mzn,buyer_name,whatsapp,created_at");
+    reqs = await fetchAll("requests", "id,status,title,description,category,budget_mzn,buyer_name,whatsapp,created_at,buyer_id");
     rshown = PAGE;
   } catch (e) {
     reqs = [];
     msg((($("msg").textContent) ? $("msg").textContent + " | " : "") + "Pedidos: " + (navigator.onLine ? e.message : "sem ligação à internet."));
   }
-  drawReqs(); drawStats();
+  try { accs = await fetchAll("profiles", "id,name,whatsapp,role,created_at"); }
+  catch (e) {
+    accs = [];
+    msg(($("msg").textContent ? $("msg").textContent + " | " : "") + "Contas: " + (navigator.onLine ? e.message : "sem ligação à internet."));
+  }
+  accById = new Map(accs.map(a => [a.id, a]));
+  drawReqs(); drawStats(); drawAds(); drawAccs();
   loading = false; $("rf").disabled = false;
 }
 $("rf").onclick = refresh;
@@ -415,7 +445,7 @@ $("au").onchange = e => { clearInterval(timer); if (e.target.checked) timer = se
 
 function go(v) {
   view = v;
-  ["dash", "ads", "reqs", "sel"].forEach(k => $("v-" + k).hidden = k !== v);
+  ["dash", "ads", "reqs", "acc", "sel"].forEach(k => $("v-" + k).hidden = k !== v);
   document.querySelectorAll(".nv").forEach(b => {
     if (b.dataset.v === v) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
@@ -426,6 +456,7 @@ $("gq").addEventListener("input", e => {
   const q = e.target.value;
   if (view === "sel") { $("sq").value = q; drawSellers(); }
   else if (view === "reqs") { $("rq").value = q; rshown = PAGE; drawReqs(); }
+  else if (view === "acc") { $("aq").value = q; drawAccs(); }
   else { $("fq").value = q; go("ads"); shown = PAGE; drawAds(); }
 });
 
@@ -571,6 +602,7 @@ function card(p) {
       h("div", { class: "mt", text: "Vendedor: " + (p.seller_name || "—") }),
       h("div", { class: "mt", text: "WhatsApp: " + (p.whatsapp || "sem contacto") }),
       h("div", { class: "mt", text: "Enviado: " + fmt(p.created_at) }),
+      owner(p.user_id),
       ds,
       h("button", { class: "btn ln sm", type: "button", style: "margin-top:7px;align-self:flex-start", text: "Ver descrição completa", onclick: e => { const o = ds.classList.toggle("open"); e.target.textContent = o ? "Recolher" : "Ver descrição completa"; } }),
       wa && h("a", { class: "btn ln sm", style: "margin-top:8px", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Confirmar no WhatsApp" }),
@@ -643,6 +675,7 @@ function reqCard(r) {
       h("div", { class: "mt", text: "Comprador: " + (r.buyer_name || "—") }),
       h("div", { class: "mt", text: "WhatsApp: " + (r.whatsapp || "sem contacto") }),
       h("div", { class: "mt", text: "Enviado: " + fmt(r.created_at) }),
+      owner(r.buyer_id),
       r.description && ds,
       wa && h("a", { class: "btn ln sm", style: "margin-top:8px;align-self:flex-start", href: wa, target: "_blank", rel: "noopener noreferrer", text: "Contactar no WhatsApp" }),
       h("div", { class: "acts" },
@@ -695,6 +728,36 @@ async function deleteReqs(ids) {
 }
 $("rdelsel").onclick = () => deleteReqs([...rsel]);
 $("rappsel").onclick = () => approveReqs([...rsel]);
+
+/* ---------- contas ---------- */
+function drawAccs() {
+  const q = norm($("aq").value.trim()), qd = $("aq").value.replace(/\D/g, ""), role = $("af").value;
+  const byUser = new Map();
+  all.forEach(x => { if (x.user_id) { if (!byUser.has(x.user_id)) byUser.set(x.user_id, []); byUser.get(x.user_id).push(x); } });
+  const rq = new Map();
+  reqs.forEach(x => { if (x.buyer_id) rq.set(x.buyer_id, (rq.get(x.buyer_id) || 0) + 1); });
+
+  const r = accs.filter(a => (!role || a.role === role) &&
+    (!q || norm(a.name).includes(q) || (qd.length >= 3 && num(a.whatsapp).includes(qd))))
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const sellers = accs.filter(a => a.role === "seller").length;
+  $("asum").textContent = r.length + " de " + accs.length + " contas · " + sellers + " vendedores · " + (accs.length - sellers) + " compradores";
+
+  $("alist").replaceChildren(...(r.length ? r.slice(0, 100).map(a => {
+    const ads = byUser.get(a.id) || [], ok = ads.filter(x => x.status === "approved").length;
+    const w = a.whatsapp ? waLink(a.whatsapp) : "";
+    return h("details", { class: "card v" },
+      h("summary", {}, h("span", { text: a.name || "Sem nome" }), h("span", { class: "tag", text: WHO[a.role] || "Comprador" })),
+      h("div", { class: "mt", text: "WhatsApp: " + (a.whatsapp || "sem contacto") }),
+      h("div", { class: "mt", text: "Registo: " + fmt(a.created_at) }),
+      h("div", { class: "mt", text: "Anúncios: " + ads.length + " (" + ok + " publicados) · Pedidos: " + (rq.get(a.id) || 0) }),
+      w && h("a", { class: "btn ln sm", style: "margin-top:8px", href: w, target: "_blank", rel: "noopener noreferrer", text: "Abrir WhatsApp" }),
+      ads.length > 0 && h("ul", {}, ads.slice(0, 20).map(x => h("li", { text: x.name + " — " + (x.status === "approved" ? "publicado" : "pendente") + " — " + fmt(x.created_at) }))));
+  }) : [h("div", { class: "empty", text: accs.length ? "Nenhuma conta corresponde à pesquisa." : "Ainda não há contas registadas." })]));
+}
+$("aq").addEventListener("input", drawAccs);
+$("af").addEventListener("change", drawAccs);
 
 /* ---------- vendedores ---------- */
 function drawSellers() {
